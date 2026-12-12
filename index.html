@@ -32,7 +32,7 @@ button{border:0;cursor:pointer;background:none;color:inherit}
 .sub{font-size:13px;color:var(--m)}
 .up{color:var(--r)}.down{color:var(--b)}
 .bars{display:flex;align-items:flex-end;gap:2px;height:56px;margin-top:14px}
-.bars i{flex:1;background:var(--bl);border-radius:3px 3px 0 0;min-height:2px}
+.bars i{flex:1;background:#b8d6fe;border-radius:3px 3px 0 0;min-height:2px}
 .bars i.today{background:var(--b)}
 .bars-x{display:flex;justify-content:space-between;font-size:11px;color:var(--m);margin-top:4px}
 .tabs{display:flex;background:#e5e8eb;border-radius:14px;padding:4px;margin:4px 0 12px}
@@ -66,7 +66,8 @@ button{border:0;cursor:pointer;background:none;color:inherit}
 .tx .mc.warn{color:var(--o);font-weight:700}
 .tx .amt{font-weight:700;font-size:15px;white-space:nowrap}
 .tx .amt.minus{color:var(--b)}
-.filter{display:flex;gap:6px;overflow-x:auto;margin:-4px -2px 10px;padding:2px}
+.filter::-webkit-scrollbar{display:none}
+.filter{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px -2px 10px;padding:2px}
 .filter button{white-space:nowrap;padding:7px 12px;border-radius:18px;background:var(--card);font-size:13px;font-weight:600;color:var(--t2)}
 .filter button.on{background:var(--t);color:#fff}
 .empty{text-align:center;color:var(--m);padding:30px 0;font-size:14px}

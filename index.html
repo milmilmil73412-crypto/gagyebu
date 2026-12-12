@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3182f6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="가계부">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>우리 가계부</title>
+<style>
+:root{--b:#3182f6;--bd:#1b64da;--bl:#e8f3ff;--g:#00b386;--gl:#e3f8f1;--r:#f04452;--rl:#ffeef0;--o:#ff8a00;--ol:#fff3e0;--t:#191f28;--t2:#4e5968;--m:#8b95a1;--line:#e5e8eb;--bg:#f2f4f6;--card:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--t);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
+body{display:flex;justify-content:center}
+#app{width:100%;max-width:560px;min-height:100vh;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 90px)}
+.hidden{display:none!important}
+button,input,select{font:inherit}
+button{border:0;cursor:pointer;background:none;color:inherit}
+.top{display:flex;justify-content:space-between;align-items:center;padding:6px 4px 12px}
+.top h1{font-size:20px;margin:0}
+.top .upd{font-size:12px;color:var(--m)}
+.icon-btn{width:38px;height:38px;border-radius:12px;background:var(--card);font-size:18px;display:grid;place-items:center}
+.icon-btn.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.box{background:var(--card);border-radius:20px;padding:18px;margin-bottom:12px}
+.label{font-size:14px;color:var(--t2);font-weight:600}
+.big{font-size:30px;font-weight:800;margin:4px 0 6px;letter-spacing:-.5px}
+.sub{font-size:13px;color:var(--m)}
+.up{color:var(--r)}.down{color:var(--b)}
+.bars{display:flex;align-items:flex-end;gap:2px;height:56px;margin-top:14px}
+.bars i{flex:1;background:var(--bl);border-radius:3px 3px 0 0;min-height:2px}
+.bars i.today{background:var(--b)}
+.bars-x{display:flex;justify-content:space-between;font-size:11px;color:var(--m);margin-top:4px}
+.tabs{display:flex;background:#e5e8eb;border-radius:14px;padding:4px;margin:4px 0 12px}
+.tabs button{flex:1;padding:9px;border-radius:10px;font-weight:700;color:var(--t2);font-size:15px}
+.tabs button.on{background:#fff;color:var(--t);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.sec-t{font-size:17px;font-weight:800;margin:0 0 12px}
+.cardrow{padding:14px 0;border-top:1px solid var(--line)}
+.cardrow:first-of-type{border-top:0;padding-top:4px}
+.cr-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cr-n{font-weight:700;font-size:15px}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;margin-left:4px;vertical-align:2px}
+.tag.prev{background:var(--bl);color:var(--b)}.tag.cur{background:var(--ol);color:var(--o)}.tag.ok{background:var(--gl);color:var(--g)}.tag.none{background:var(--bg);color:var(--m)}.tag.grp{background:#f3e8ff;color:#8b3dff}
+.cr-r{font-size:14px;font-weight:700;white-space:nowrap}
+.cr-r.left{color:var(--r)}.cr-r.done{color:var(--g)}
+.prog{position:relative;height:10px;background:var(--bg);border-radius:6px;margin:10px 0 6px;overflow:visible}
+.prog .fill{height:100%;border-radius:6px;background:var(--b);transition:width .4s}
+.prog .fill.done{background:var(--g)}
+.prog .tick{position:absolute;top:-3px;width:2px;height:16px;background:#c9ced4;border-radius:1px}
+.cr-s{display:flex;justify-content:space-between;font-size:12px;color:var(--m)}
+.pace{font-size:12px;color:var(--t2);margin-top:4px}
+.memo{font-size:12px;color:var(--m);margin-top:4px;display:none}
+.cardrow.open .memo{display:block}
+.day{font-size:13px;font-weight:700;color:var(--t2);margin:16px 2px 6px;display:flex;justify-content:space-between}
+.day:first-child{margin-top:0}
+.tx{display:flex;align-items:center;gap:12px;padding:10px 2px;border-radius:12px}
+.tx:active{background:var(--bg)}
+.tx .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;flex:none}
+.tx .mid{flex:1;min-width:0}
+.tx .mn{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx .mc{font-size:12px;color:var(--m)}
+.tx .mc.warn{color:var(--o);font-weight:700}
+.tx .amt{font-weight:700;font-size:15px;white-space:nowrap}
+.tx .amt.minus{color:var(--b)}
+.filter{display:flex;gap:6px;overflow-x:auto;margin:-4px -2px 10px;padding:2px}
+.filter button{white-space:nowrap;padding:7px 12px;border-radius:18px;background:var(--card);font-size:13px;font-weight:600;color:var(--t2)}
+.filter button.on{background:var(--t);color:#fff}
+.empty{text-align:center;color:var(--m);padding:30px 0;font-size:14px}
+.fab{position:fixed;right:max(18px,calc(50% - 262px));bottom:calc(env(safe-area-inset-bottom) + 22px);width:58px;height:58px;border-radius:50%;background:var(--b);color:#fff;font-size:30px;box-shadow:0 6px 16px rgba(49,130,246,.4)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 20px);max-height:85vh;overflow:auto}
+.sheet h3{margin:0 0 14px;font-size:19px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;color:var(--t2);margin-bottom:5px;font-weight:600}
+.field input,.field select{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;background:#fff;color:var(--t)}
+.field input:focus,.field select:focus{outline:0;border-color:var(--b)}
+.row2{display:flex;gap:8px}
+.btn{width:100%;padding:15px;border-radius:14px;background:var(--b);color:#fff;font-weight:700;font-size:16px;margin-top:6px}
+.btn.gray{background:var(--bg);color:var(--t2)}
+.btn.red{background:var(--rl);color:var(--r)}
+.btn:disabled{opacity:.5}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--t2);margin:2px 0 10px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:rgba(25,31,40,.9);color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;z-index:20;white-space:nowrap}
+.setup{padding-top:40px}
+.setup p{color:var(--t2);font-size:14px;line-height:1.6}
+.err{background:var(--rl);color:var(--r);border-radius:14px;padding:12px 14px;font-size:13px;margin-bottom:12px}
+.unk{background:var(--ol);color:#b25e00;border-radius:14px;padding:12px 14px;font-size:13px;margin-bottom:12px;font-weight:600}
+.skel{background:linear-gradient(90deg,#eef0f2 25%,#f6f7f8 50%,#eef0f2 75%);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:10px;height:18px;margin:8px 0}
+@keyframes sk{to{background-position:-200% 0}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="setup" class="setup hidden">
+    <div class="box">
+      <h2 style="margin:0 0 8px">우리 가계부</h2>
+      <p>처음 한 번만 연결하면 돼요. Hermes가 텔레그램으로 보낸 <b>연결 링크</b>를 눌러 열면 자동으로 연결됩니다.</p>
+      <div class="field"><label>웹앱 주소</label><input id="su" placeholder="https://script.google.com/macros/s/.../exec"></div>
+      <div class="field"><label>비밀키</label><input id="sk" placeholder="setup 실행 로그의 KEY"></div>
+      <button class="btn" onclick="saveSetup()">연결</button>
+    </div>
+  </div>
+
+  <div id="main" class="hidden">
+    <div class="top">
+      <div><h1 id="title">가계부</h1><div class="upd" id="upd">불러오는 중…</div></div>
+      <button class="icon-btn" id="rf" onclick="load()" aria-label="새로고침">↻</button>
+    </div>
+    <div id="errbox"></div>
+
+    <div class="box" id="sumbox">
+      <div class="label" id="mlabel">이번 달 쓴 돈</div>
+      <div class="big" id="total"><div class="skel" style="width:60%;height:32px"></div></div>
+      <div class="sub" id="cmp"></div>
+      <div class="bars" id="bars"></div>
+      <div class="bars-x"><span>1일</span><span id="lastday"></span></div>
+    </div>
+
+    <div class="tabs"><button class="on" data-t="perf">카드 실적</button><button data-t="list">내역</button><button data-t="stat">통계</button></div>
+
+    <div id="tab-perf">
+      <div id="unk"></div>
+      <div class="box"><div class="sec-t">남은 실적</div><div id="perf"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
+      <div class="sub" style="padding:0 6px 10px;line-height:1.6">· <b>전월</b> 카드: 이번 달 쓴 돈이 다음 달 혜택을 정해요.<br>· <b>당월</b> 카드(디지로카): 이번 달 실적으로 이번 달 혜택.<br>· 카드 이름을 누르면 메모가 보여요.</div>
+    </div>
+
+    <div id="tab-list" class="hidden">
+      <div class="filter" id="filter"></div>
+      <div class="box" id="list"></div>
+    </div>
+
+    <div id="tab-stat" class="hidden">
+      <div class="box"><div class="sec-t">카드별</div><div id="bycard"></div></div>
+      <div class="box"><div class="sec-t">많이 쓴 곳</div><div id="bymer"></div></div>
+    </div>
+
+    <button class="fab" onclick="openAdd()" aria-label="직접 입력">+</button>
+  </div>
+</div>
+<div id="sheet"></div>
+
+<script>
+const LS = "gagyebu-cfg", CACHE = "gagyebu-dash";
+let cfg = null, D = null, filt = "전체";
+const $ = s => document.querySelector(s);
+const won = n => (Math.round(Number(n) || 0)).toLocaleString("ko-KR") + "원";
+const man = n => { n = Number(n) || 0; return n >= 10000 ? (n / 10000).toLocaleString("ko-KR", {maximumFractionDigits: 1}) + "만" : n.toLocaleString("ko-KR"); };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const COLORS = ["#3182f6", "#00b386", "#ff8a00", "#8b3dff", "#f04452", "#00a6d6", "#ffb800", "#4e5968", "#e86fb6", "#6b7684"];
+const colorOf = name => { const i = (D?.cardNames || []).indexOf(name); return i < 0 ? "#b0b8c1" : COLORS[i % COLORS.length]; };
+const short = n => String(n).replace(/^(KB국민|우리|카카오뱅크|하나|롯데)\s*/, "").replace(/\(삼성\)/, "").replace(/\s*(체크|CHECK|COOKIE CHECK)$/i, "").trim() || n;
+const avatar = n => n === "미분류" ? "?" : n === "현금/기타" ? "₩" : short(n).replace(/[^가-힣A-Za-z]/g, "").slice(0, 2);
+function toast(m) { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
+
+// ── 설정: #u=...&k=... 링크로 한 번 열면 기기에 저장 ──
+function readCfg() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("demo") !== null) return {demo: true};
+  if (h.get("u") && h.get("k")) {
+    const c = {url: h.get("u"), key: h.get("k")};
+    localStorage.setItem(LS, JSON.stringify(c));
+    history.replaceState(null, "", location.pathname);
+    return c;
+  }
+  try { return JSON.parse(localStorage.getItem(LS)); } catch (e) { return null; }
+}
+function saveSetup() {
+  const u = $("#su").value.trim(), k = $("#sk").value.trim();
+  if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(u) || !k) return toast("주소와 비밀키를 확인해 주세요");
+  cfg = {url: u, key: k}; localStorage.setItem(LS, JSON.stringify(cfg)); start();
+}
+
+async function api(params) {
+  if (cfg.demo) return demoApi(params);
+  const q = new URLSearchParams(Object.assign({key: cfg.key}, params));
+  const r = await fetch(cfg.url + "?" + q, {redirect: "follow"});
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error === "bad key" ? "비밀키가 맞지 않아요" : (j.error || "오류"));
+  return j;
+}
+
+async function load() {
+  $("#rf").classList.add("spin");
+  try {
+    D = await api({mode: "dash"});
+    if (!cfg.demo) localStorage.setItem(CACHE, JSON.stringify(D));
+    $("#errbox").innerHTML = "";
+    render();
+  } catch (e) {
+    $("#errbox").innerHTML = `<div class="err">불러오기 실패: ${esc(e.message)}${D ? " · 마지막으로 받은 내용을 보여줘요" : ""}</div>`;
+  } finally { $("#rf").classList.remove("spin"); }
+}
+
+function daysInMonth(ym) { const [y, m] = ym.split("-").map(Number); return new Date(y, m, 0).getDate(); }
+
+function render() {
+  const ym = D.month, [y, m] = ym.split("-").map(Number), dim = daysInMonth(ym);
+  const now = new Date(), today = (now.getFullYear() === y && now.getMonth() + 1 === m) ? now.getDate() : dim;
+  const left = dim - today + 1;
+  $("#title").textContent = `${m}월 가계부`;
+  $("#upd").textContent = `갱신 ${D.updated || ""}`;
+  const total = D.rows.reduce((s, r) => s + r.amount, 0);
+  $("#mlabel").textContent = `${m}월 쓴 돈`;
+  $("#total").textContent = won(total);
+  const diff = total - (D.prevSameDay || 0);
+  $("#cmp").innerHTML = D.prevTotal ? `지난달 같은 날보다 <b class="${diff > 0 ? "up" : "down"}">${won(Math.abs(diff))} ${diff > 0 ? "더" : "덜"}</b> 썼어요` : "지난달 기록이 아직 없어요";
+  // 일별 막대
+  const daily = Array(dim).fill(0);
+  D.rows.forEach(r => { const d = Number(r.date.slice(8)); if (d >= 1 && d <= dim) daily[d - 1] += Math.max(0, r.amount); });
+  const mx = Math.max(...daily, 1);
+  $("#bars").innerHTML = daily.map((v, i) => `<i class="${i + 1 === today ? "today" : ""}" style="height:${Math.max(3, v / mx * 100)}%" title="${i + 1}일 ${won(v)}"></i>`).join("");
+  $("#lastday").textContent = dim + "일";
+
+  // 미분류 경고
+  const unk = D.rows.filter(r => r.card === "미분류");
+  $("#unk").innerHTML = unk.length ? `<div class="unk" onclick="goList('미분류')">카드를 못 알아본 결제 ${unk.length}건 (${won(unk.reduce((s, r) => s + r.amount, 0))}) — 눌러서 카드 지정 →</div>` : "";
+
+  // 카드 실적: 미달(남은 금액 큰 순) → 달성 → 조건 없음
+  const cards = D.cards.map(c => {
+    const tiers = String(c.tiers || "").split(",").map(Number).filter(x => x > 0);
+    const total = c.groupTotal !== "" && c.groupTotal != null ? Number(c.groupTotal) : Number(c.credited) || 0;
+    const rem = Number(c.remaining) || 0;
+    const st = !tiers.length ? 2 : rem > 0 ? 0 : 1;
+    return Object.assign({}, c, {tiers, total, rem, st});
+  }).sort((a, b) => a.st - b.st || b.rem - a.rem);
+  $("#perf").innerHTML = cards.map((c, i) => {
+    const per = c.period === "당월" ? `<span class="tag cur">당월</span>` : c.period === "전월" ? `<span class="tag prev">전월</span>` : "";
+    const grp = c.groupTotal !== "" && c.groupTotal != null ? `<span class="tag grp">합산</span>` : "";
+    if (!c.tiers.length) return `<div class="cardrow" onclick="this.classList.toggle('open')"><div class="cr-h"><div class="cr-n">${esc(c.card)}<span class="tag none">실적 없음</span></div><div class="cr-r" style="color:var(--m)">${won(c.used)}</div></div><div class="memo">${esc(c.memo)}</div></div>`;
+    const top = c.tiers[c.tiers.length - 1], scale = Math.max(top, c.total);
+    const ticks = c.tiers.map(t => `<span class="tick" style="left:calc(${t / scale * 100}% - 1px)"></span>`).join("");
+    const done = c.rem <= 0;
+    const pace = !done && left > 0 ? `<div class="pace">남은 ${left}일 동안 하루 <b>${won(Math.ceil(c.rem / left / 100) * 100)}</b>씩이면 ${man(c.nextTier)} 달성</div>` : "";
+    const cur = typeof c.currentTier === "number" ? `${man(c.currentTier)} 구간 달성` : "아직 첫 구간 전";
+    return `<div class="cardrow" onclick="this.classList.toggle('open')">
+      <div class="cr-h"><div class="cr-n">${esc(c.card)}${per}${grp}</div>
+        <div class="cr-r ${done ? "done" : "left"}">${done ? "최고 구간 ✓" : man(c.rem) + "원 남음"}</div></div>
+      <div class="prog"><div class="fill ${done ? "done" : ""}" style="width:${Math.min(100, c.total / scale * 100)}%"></div>${ticks}</div>
+      <div class="cr-s"><span>실적 ${won(c.total)}${c.used != c.credited ? ` · 사용 ${won(c.used)}` : ""}</span><span>${cur}${done ? "" : ` · 다음 ${man(c.nextTier)}`}</span></div>
+      ${pace}<div class="memo">${esc(c.memo)}</div></div>`;
+  }).join("");
+
+  renderList(); renderStat();
+}
+
+function renderList() {
+  const names = ["전체", ...new Set(D.rows.map(r => r.card))];
+  if (!names.includes(filt)) filt = "전체";
+  $("#filter").innerHTML = names.map(n => `<button class="${n === filt ? "on" : ""}" onclick="filt='${esc(n)}';renderList()">${esc(n === "전체" ? n : short(n))}</button>`).join("");
+  const rows = D.rows.filter(r => filt === "전체" || r.card === filt);
+  if (!rows.length) { $("#list").innerHTML = `<div class="empty">이번 달 내역이 없어요</div>`; return; }
+  const byDay = {};
+  rows.forEach(r => (byDay[r.date] = byDay[r.date] || []).push(r));
+  const W = "일월화수목금토";
+  $("#list").innerHTML = Object.keys(byDay).sort().reverse().map(d => {
+    const dt = new Date(d + "T12:00:00"), sum = byDay[d].reduce((s, r) => s + r.amount, 0);
+    return `<div class="day"><span>${dt.getMonth() + 1}월 ${dt.getDate()}일 ${W[dt.getDay()]}요일</span><span>${won(sum)}</span></div>` +
+      byDay[d].map(r => `<div class="tx" onclick="openEdit(${r.row})">
+        <div class="av" style="background:${colorOf(r.card)}">${esc(avatar(r.card))}</div>
+        <div class="mid"><div class="mn">${esc(r.merchant)}</div><div class="mc ${r.card === "미분류" ? "warn" : ""}">${r.time} · ${esc(r.card === "미분류" ? "카드 지정 필요" : short(r.card))}${r.counts === "N" ? " · 실적 제외" : ""}</div></div>
+        <div class="amt ${r.amount < 0 ? "minus" : ""}">${r.amount < 0 ? "" : "-"}${won(Math.abs(r.amount))}${r.amount < 0 ? " 취소" : ""}</div></div>`).join("");
+  }).join("");
+}
+
+function renderStat() {
+  const total = D.rows.reduce((s, r) => s + r.amount, 0) || 1;
+  const agg = key => { const o = {}; D.rows.forEach(r => o[r[key]] = (o[r[key]] || 0) + r.amount); return Object.entries(o).sort((a, b) => b[1] - a[1]); };
+  const bar = (n, v, c) => `<div style="margin:10px 0"><div class="cr-h"><span style="font-size:14px;font-weight:600">${esc(n)}</span><span style="font-size:14px;font-weight:700">${won(v)}</span></div>
+    <div class="prog" style="height:8px;margin:6px 0 0"><div class="fill" style="width:${Math.max(1, v / total * 100)}%;background:${c}"></div></div></div>`;
+  const bc = agg("card");
+  $("#bycard").innerHTML = bc.length ? bc.map(([n, v]) => bar(short(n), v, colorOf(n))).join("") : `<div class="empty">내역 없음</div>`;
+  const cnt = {}; D.rows.forEach(r => cnt[r.merchant] = (cnt[r.merchant] || 0) + 1);
+  const bm = agg("merchant").slice(0, 10);
+  $("#bymer").innerHTML = bm.length ? bm.map(([n, v]) => bar(`${n} · ${cnt[n]}회`, v, "#3182f6")).join("") : `<div class="empty">내역 없음</div>`;
+}
+
+function goList(card) { filt = card; tab("list"); renderList(); }
+function tab(t) {
+  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  ["perf", "list", "stat"].forEach(x => $("#tab-" + x).classList.toggle("hidden", x !== t));
+}
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => tab(b.dataset.t));
+
+// ── 수정 시트 ──
+function closeSheet() { $("#sheet").innerHTML = ""; }
+function sheet(html) {
+  $("#sheet").innerHTML = `<div class="sheet-bg" onclick="if(event.target===this)closeSheet()"><div class="sheet">${html}</div></div>`;
+}
+const cardOpts = sel => (D?.cardNames || []).map(n => `<option ${n === sel ? "selected" : ""}>${esc(n)}</option>`).join("");
+function openEdit(row) {
+  const r = D.rows.find(x => x.row === row); if (!r) return;
+  sheet(`<h3>${esc(r.merchant)}</h3>
+    <div class="sub" style="margin:-8px 0 14px">${r.date} ${r.time} · ${won(r.amount)}${r.counts === "N" ? " · 실적 제외" : ""}</div>
+    <div class="field"><label>카드</label><select id="ec">${cardOpts(r.card)}</select></div>
+    <button class="btn" onclick="doEdit({mode:'setcard',row:${row},card:$('#ec').value},'카드를 바꿨어요')">저장</button>
+    <button class="btn red" onclick="if(confirm('이 내역을 지울까요?'))doEdit({mode:'delete',row:${row}},'지웠어요')">삭제</button>
+    <button class="btn gray" onclick="closeSheet()">닫기</button>`);
+}
+function openAdd() {
+  const t = new Date(), d = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+  sheet(`<h3>직접 입력</h3>
+    <div class="field"><label>금액 (취소·환불은 -)</label><input id="aa" inputmode="numeric" placeholder="예: 12000"></div>
+    <div class="field"><label>어디서</label><input id="am" placeholder="예: 경동시장"></div>
+    <div class="row2"><div class="field" style="flex:1.3"><label>카드</label><select id="ac">${cardOpts("현금/기타")}</select></div>
+      <div class="field" style="flex:1"><label>날짜</label><input id="ad" type="date" value="${d}"></div></div>
+    <label class="chk"><input type="checkbox" id="an" checked> 카드 실적에 포함</label>
+    <button class="btn" onclick="doEdit({mode:'manual',amount:$('#aa').value,merchant:$('#am').value,card:$('#ac').value,date:$('#ad').value,counts:$('#an').checked?'Y':'N'},'추가했어요')">추가</button>
+    <button class="btn gray" onclick="closeSheet()">닫기</button>`);
+  setTimeout(() => $("#aa").focus(), 50);
+}
+async function doEdit(p, msg) {
+  if (p.mode === "manual" && !Number(String(p.amount).replace(/[^\d-]/g, ""))) return toast("금액을 넣어 주세요");
+  document.querySelectorAll(".sheet .btn").forEach(b => b.disabled = true);
+  try { await api(p); closeSheet(); toast(msg); await load(); }
+  catch (e) { toast("실패: " + e.message); document.querySelectorAll(".sheet .btn").forEach(b => b.disabled = false); }
+}
+
+// ── 데모(연결 전 화면 확인용, 가짜 데이터) ──
+let DEMO = null;
+function demoApi(p) {
+  if (!DEMO) {
+    const t = new Date(), ym = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}`, td = t.getDate();
+    const names = ["KB국민 나라사랑체크", "KB국민 톡톡O", "KB국민 톡톡F", "모니모카드(삼성)", "우리 K-패스 COOKIE CHECK", "카카오뱅크 프렌즈 체크", "하나 트래블로그 체크", "롯데 디지로카 Wellness"];
+    const raw = [[1, 1, "이마트 청량리점", 87400], [1, 3, "무신사", 59000], [2, 0, "GS25 제기점", 4300], [3, 7, "스타벅스 선릉역점", 12300], [4, 4, "쿠팡", 32900], [5, 8, "경동시장", 25000], [6, 1, "배달의민족", 23500], [7, 4, "카카오T", 15600], [8, 2, "올리브영", 41200], [9, 5, "다이소", 8000], [9, 8, "(가맹점 미상)", 18000], [10, 1, "홈플러스", 66300], [11, 7, "제기헤어", 30000], [12, 0, "버스", 1550]];
+    DEMO = {ok: true, month: ym, cardNames: [...names, "현금/기타", "미분류"], prevMonth: "", prevTotal: 520000, prevSameDay: 401000, updated: "데모",
+      rows: raw.filter(r => r[0] <= td).map((r, i) => ({row: i + 2, date: `${ym}-${String(r[0]).padStart(2, "0")}`, time: `1${i % 10}:2${i % 6}`, card: r[1] === 8 ? "미분류" : names[r[1]], merchant: r[2], amount: r[3], type: "승인", counts: r[2] === "제기헤어" || r[2] === "버스" ? "N" : "Y"})).reverse()};
+    const tiers = ["100000,200000,300000,500000,1000000", "300000", "300000", "300000", "200000,500000,700000", "300000", "", "500000,1000000"];
+    const per = ["전월", "전월", "전월", "전월", "전월", "전월", "없음", "당월"];
+    const memo = ["후불교통·해외 제외", "톡톡F와 합산", "톡톡O와 합산", "", "상품권·선불만 제외", "30만은 프로모션 기준", "실적 조건 없음", "피부과·미용실·교통 제외"];
+    const used = {}, cr = {}; DEMO.rows.forEach(r => { used[r.card] = (used[r.card] || 0) + r.amount; if (r.counts !== "N") cr[r.card] = (cr[r.card] || 0) + r.amount; });
+    const grp = (cr[names[1]] || 0) + (cr[names[2]] || 0);
+    DEMO.cards = names.map((n, i) => { const ts = tiers[i].split(",").map(Number).filter(Boolean), tot = (i === 1 || i === 2) ? grp : (cr[n] || 0);
+      let cur = 0, nx = ""; ts.forEach(x => { if (tot >= x) cur = x; }); for (const x of ts) if (tot < x) { nx = x; break; }
+      return {card: n, period: per[i], tiers: tiers[i], used: used[n] || 0, credited: cr[n] || 0, groupTotal: (i === 1 || i === 2) ? grp : "", currentTier: cur || (ts.length ? "미달" : "-"), nextTier: nx === "" ? (ts.length ? "최고 구간" : "-") : nx, remaining: nx === "" ? 0 : nx - tot, memo: memo[i]}; });
+  }
+  if (p.mode !== "dash") return Promise.reject(new Error("데모에서는 수정할 수 없어요"));
+  return new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(DEMO))), 300));
+}
+
+function start() {
+  $("#setup").classList.add("hidden"); $("#main").classList.remove("hidden");
+  if (!cfg.demo) { try { const c = JSON.parse(localStorage.getItem(CACHE)); if (c) { D = c; render(); } } catch (e) {} }
+  load();
+}
+cfg = readCfg();
+if (cfg && (cfg.demo || (cfg.url && cfg.key))) start(); else $("#setup").classList.remove("hidden");
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && D) load(); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>

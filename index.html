@@ -16,7 +16,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--t);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif}
 body{display:flex;justify-content:center}
-#app{width:100%;max-width:560px;min-height:100vh;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 90px)}
+#app{width:100%;max-width:560px;min-height:100vh;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 150px)}
 .hidden{display:none!important}
 button,input,select{font:inherit}
 button{border:0;cursor:pointer;background:none;color:inherit}
@@ -92,6 +92,34 @@ button{border:0;cursor:pointer;background:none;color:inherit}
 .guide{width:100%;border-collapse:collapse}
 .guide th{font-size:12px;color:var(--m);text-align:left;padding:0 4px 6px;font-weight:600}
 .link{color:var(--b);font-weight:700;font-size:13px}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:560px;display:flex;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:6px 0 calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--m);padding:4px 0}
+.nav button i{font-style:normal;font-size:21px;filter:grayscale(1);opacity:.55}
+.nav button.on{color:var(--t)}.nav button.on i{filter:none;opacity:1}
+.fab{bottom:calc(env(safe-area-inset-bottom) + 80px)!important}
+.bud{margin-top:14px;background:var(--bg);border-radius:14px;padding:12px 14px}
+.bud .prog{margin:8px 0 4px;height:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal .h{font-size:11px;color:var(--m);padding-bottom:4px}
+.cal .d{border-radius:10px;padding:5px 0 4px;min-height:44px;cursor:pointer}
+.cal .d b{display:block;font-size:13px;font-weight:600}
+.cal .d span{display:block;font-size:10px;color:var(--b);font-weight:700;margin-top:2px;letter-spacing:-.3px}
+.cal .d.today b{background:var(--t);color:#fff;border-radius:50%;width:22px;height:22px;line-height:22px;margin:0 auto}
+.cal .d.sel{background:var(--bl)}
+.cal .d.fut{opacity:.35}
+.cal .d.sun b{color:var(--r)}.cal .d.today.sun b{color:#fff}
+.calh{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 10px}
+.donut{display:flex;align-items:center;gap:16px;margin-bottom:6px}
+.donut svg{flex:none}
+.leg{flex:1;min-width:0}
+.leg div{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 0;cursor:pointer}
+.leg i{width:9px;height:9px;border-radius:3px;flex:none}
+.leg span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.leg b{font-size:13px}
+.stack{display:flex;height:12px;border-radius:7px;overflow:hidden;margin:12px 0 8px;background:var(--bg)}
+.acc{display:flex;align-items:center;gap:12px;padding:12px 2px;border-top:1px solid var(--line);cursor:pointer}
+.acc:first-child{border-top:0}
+.acc .ic{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:19px;flex:none;background:var(--bg)}
 .empty{text-align:center;color:var(--m);padding:30px 0;font-size:14px}
 .fab{position:fixed;right:max(18px,calc(50% - 262px));bottom:calc(env(safe-area-inset-bottom) + 22px);width:58px;height:58px;border-radius:50%;background:var(--b);color:#fff;font-size:30px;box-shadow:0 6px 16px rgba(49,130,246,.4)}
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:9}
@@ -135,32 +163,26 @@ button{border:0;cursor:pointer;background:none;color:inherit}
     </div>
     <div id="errbox"></div>
 
-    <div class="box" id="sumbox">
-      <div class="label" id="mlabel">이번 달 쓴 돈</div>
-      <div class="big" id="total"><div class="skel" style="width:60%;height:32px"></div></div>
-      <div class="sub" id="cmp"></div>
-      <div class="bars" id="bars"></div>
-      <div class="bars-x"><span>1일</span><span id="lastday"></span></div>
-    </div>
-
-    <div class="tabs"><button class="on" data-t="perf">실적</button><button data-t="list">내역</button><button data-t="stat">통계</button><button data-t="ev">경조사</button><button data-t="inv">자산</button></div>
-
-    <div id="tab-perf">
+    <div id="tab-home">
+      <div class="box" id="sumbox">
+        <div class="label" id="mlabel">이번 달 쓴 돈</div>
+        <div class="big" id="total"><div class="skel" style="width:60%;height:32px"></div></div>
+        <div class="sub" id="cmp"></div>
+        <div id="budget"></div>
+        <div class="bars" id="bars"></div>
+        <div class="bars-x"><span>1일</span><span id="lastday"></span></div>
+      </div>
       <div id="unk"></div>
-      <div class="box"><div class="sec-t">남은 실적</div><div id="perf"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
-      <div class="sub" style="padding:0 6px 10px;line-height:1.6">· <b>전월</b> 카드: 이번 달 쓴 돈이 다음 달 혜택을 정해요.<br>· <b>당월</b> 카드(디지로카): 이번 달 실적으로 이번 달 혜택.<br>· 카드 이름을 누르면 메모가 보여요.</div>
+      <div class="box"><div class="sec-t">남은 카드 실적 <span class="sub" style="font-weight:400">· 누르면 메모</span></div><div id="perf"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div></div>
+      <div class="box"><div class="sec-t">어디에 썼나 <span class="sub" style="font-weight:400">· 누르면 내역</span></div><div id="bycat"></div></div>
+      <div class="box"><div class="sec-t">많이 간 곳</div><div id="bymer"></div></div>
     </div>
 
     <div id="tab-list" class="hidden">
+      <div class="box" id="calbox" style="padding:14px 12px"><div id="cal"></div></div>
       <div id="fchip"></div>
       <div class="filter" id="filter"></div>
       <div class="box" id="list"></div>
-    </div>
-
-    <div id="tab-stat" class="hidden">
-      <div class="box"><div class="sec-t">분류별 <span class="sub" style="font-weight:400">· 누르면 내역</span></div><div id="bycat"></div></div>
-      <div class="box"><div class="sec-t">카드별</div><div id="bycard"></div></div>
-      <div class="box"><div class="sec-t">많이 쓴 곳</div><div id="bymer"></div></div>
     </div>
 
     <div id="tab-ev" class="hidden">
@@ -172,6 +194,7 @@ button{border:0;cursor:pointer;background:none;color:inherit}
 
     <div id="tab-inv" class="hidden"><div id="inv"></div></div>
 
+    <nav class="nav"><button class="on" data-t="home"><i>🏠</i>홈</button><button data-t="list"><i>📋</i>내역</button><button data-t="inv"><i>💰</i>자산</button><button data-t="ev"><i>🎁</i>경조사</button></nav>
     <button class="fab" id="fab" onclick="curTab==='ev'?openEv():openAdd()" aria-label="추가">+</button>
   </div>
 </div>
@@ -179,7 +202,7 @@ button{border:0;cursor:pointer;background:none;color:inherit}
 
 <script>
 const LS = "gagyebu-cfg", CACHE = "gagyebu-dash";
-let cfg = null, D = null, filt = "전체", catFilt = null, curTab = "perf";
+let cfg = null, D = null, filt = "전체", catFilt = null, curTab = "home", dayFilt = null;
 const $ = s => document.querySelector(s);
 const won = n => (Math.round(Number(n) || 0)).toLocaleString("ko-KR") + "원";
 const man = n => { n = Number(n) || 0; return n >= 10000 ? (n / 10000).toLocaleString("ko-KR", {maximumFractionDigits: 1}) + "만" : n.toLocaleString("ko-KR"); };
@@ -249,6 +272,14 @@ function render() {
   const mx = Math.max(...daily, 1);
   $("#bars").innerHTML = daily.map((v, i) => `<i class="${i + 1 === today ? "today" : ""}" style="height:${Math.max(3, v / mx * 100)}%" title="${i + 1}일 ${won(v)}"></i>`).join("");
   $("#lastday").textContent = dim + "일";
+  // 예산 (토스 '소비 줄이기'·뱅크샐러드 예산처럼: 몇 % 썼고 하루 얼마 남았나)
+  if (D.budget) {
+    const r = total / D.budget, rest = D.budget - total, ideal = today / dim;
+    $("#budget").innerHTML = `<div class="bud" onclick="openBudget()"><div class="cr-h"><span class="label">예산 ${man(D.budget)}원</span><b class="${r > ideal ? "up" : ""}">${Math.round(r * 100)}% 사용</b></div>
+      <div class="prog"><div class="fill ${r > 1 ? "" : r > ideal ? "" : "done"}" style="width:${Math.min(100, r * 100)}%;${r > ideal ? "background:var(--o)" : ""}"></div><span class="tick" style="left:calc(${ideal * 100}% - 1px)"></span></div>
+      <div class="sub">${rest >= 0 ? `남은 ${left}일 동안 하루 <b style="color:var(--t)">${won(Math.floor(rest / left / 100) * 100)}</b>씩 쓸 수 있어요` : `<b class="up">${won(-rest)} 초과</b>했어요`}</div></div>`;
+  } else $("#budget").innerHTML = `<div class="bud" onclick="openBudget()"><span class="link">+ 이번 달 예산 정하기</span> <span class="sub">· 하루에 얼마 써도 되는지 알려줘요</span></div>`;
+  renderCal(y, m, dim, today, spendRows);
 
   // 미분류 경고
   const unk = D.rows.filter(r => r.card === "미분류");
@@ -289,7 +320,8 @@ function renderList() {
   const nc = D.rows.filter(r => !r.cat && r.type !== "입금").length;
   $("#fchip").innerHTML = (nc ? `<div class="unk" style="background:var(--bl);color:var(--bd)" onclick="openSort()">분류 안 된 ${nc}건 — 눌러서 한 번에 정리 →</div>` : "") + (catFilt ? `<span class="fchip" onclick="catFilt=null;renderList()">분류: ${esc(catFilt)} ✕</span>` : "");
   $("#filter").innerHTML = names.map(n => `<button class="${n === filt ? "on" : ""}" onclick="filt='${esc(n)}';renderList()">${esc(n === "계좌" ? "송금·입금" : (n === "전체" || n === "분류 없음") ? n : short(n))}</button>`).join("");
-  const rows = D.rows.filter(r => (filt === "전체" || (filt === "분류 없음" ? !r.cat : r.card === filt)) && (!catFilt || r.cat === catFilt));
+  if (dayFilt) $("#fchip").innerHTML += `<span class="fchip" onclick="dayFilt=null;render()">${+dayFilt.slice(5, 7)}월 ${+dayFilt.slice(8)}일만 보는 중 ✕</span>`;
+  const rows = D.rows.filter(r => (!dayFilt || r.date === dayFilt) && (filt === "전체" || (filt === "분류 없음" ? !r.cat : r.card === filt)) && (!catFilt || r.cat === catFilt));
   if (!rows.length) { $("#list").innerHTML = `<div class="empty">이번 달 내역이 없어요</div>`; return; }
   const byDay = {};
   rows.forEach(r => (byDay[r.date] = byDay[r.date] || []).push(r));
@@ -308,26 +340,55 @@ function renderList() {
 function renderStat() {
   const SR = D.rows.filter(r => r.spend !== false);
   const total = SR.reduce((s, r) => s + r.amount, 0) || 1;
-  const agg = key => { const o = {}; SR.forEach(r => { const k = r[key] || "분류 없음"; o[k] = (o[k] || 0) + r.amount; }); return Object.entries(o).sort((a, b) => b[1] - a[1]); };
-  const bar = (n, v, c, click) => `<div style="margin:10px 0" ${click ? `onclick="${click}"` : ""}><div class="cr-h"><span style="font-size:14px;font-weight:600">${esc(n)}</span><span style="font-size:14px;font-weight:700">${won(v)}</span></div>
-    <div class="prog" style="height:8px;margin:6px 0 0"><div class="fill" style="width:${Math.max(1, v / total * 100)}%;background:${c}"></div></div></div>`;
-  const bk = agg("cat");
-  $("#bycat").innerHTML = bk.length ? bk.map(([n, v], i) => bar(n, v, COLORS[i % COLORS.length], n === "분류 없음" ? "filt='분류 없음';catFilt=null;tab('list');renderList()" : `catFilt='${esc(n)}';filt='전체';tab('list');renderList()`)).join("") : `<div class="empty">내역 없음</div>`;
-  const bc = agg("card");
-  $("#bycard").innerHTML = bc.length ? bc.map(([n, v]) => bar(short(n), v, colorOf(n))).join("") : `<div class="empty">내역 없음</div>`;
+  const agg = key => { const o = {}; SR.forEach(r => { const k = r[key] || "분류 없음"; o[k] = (o[k] || 0) + r.amount; }); return Object.entries(o).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]); };
+  // 도넛 (토스 '내 소비' 방식): 상위 6개 + 기타
+  let bk = agg("cat");
+  if (bk.length > 7) bk = [...bk.slice(0, 6), ["그 외", bk.slice(6).reduce((a, x) => a + x[1], 0)]];
+  const R = 42, C = 2 * Math.PI * R; let off = 0;
+  const segs = bk.map(([n, v], i) => { const len = v / total * C, seg = `<circle r="${R}" cx="55" cy="55" fill="none" stroke="${COLORS[i % COLORS.length]}" stroke-width="16" stroke-dasharray="${len} ${C - len}" stroke-dashoffset="${-off}"/>`; off += len; return seg; }).join("");
+  const click = n => n === "분류 없음" ? "filt='분류 없음';catFilt=null;dayFilt=null;tab('list');renderList()" : n === "그 외" ? "" : `catFilt='${esc(n)}';filt='전체';dayFilt=null;tab('list');renderList()`;
+  $("#bycat").innerHTML = bk.length ? `<div class="donut"><svg width="110" height="110" viewBox="0 0 110 110" style="transform:rotate(-90deg)"><circle r="${R}" cx="55" cy="55" fill="none" stroke="var(--bg)" stroke-width="16"/>${segs}</svg>
+      <div class="leg">${bk.map(([n, v], i) => `<div onclick="${click(n)}"><i style="background:${COLORS[i % COLORS.length]}"></i><span>${esc(n)}</span><b>${Math.round(v / total * 100)}%</b></div>`).join("")}</div></div>
+    ${bk.map(([n, v], i) => `<div class="acc" style="padding:9px 2px" onclick="${click(n)}"><span style="flex:1;font-size:14px">${esc(n)}</span><b style="font-size:14px">${won(v)}</b></div>`).join("")}`
+    : `<div class="empty">아직 쓴 돈이 없어요</div>`;
   const cnt = {}; SR.forEach(r => cnt[r.merchant] = (cnt[r.merchant] || 0) + 1);
-  const bm = agg("merchant").slice(0, 10);
-  $("#bymer").innerHTML = bm.length ? bm.map(([n, v]) => bar(`${n} · ${cnt[n]}회`, v, "#3182f6")).join("") : `<div class="empty">내역 없음</div>`;
+  const bm = agg("merchant").slice(0, 5);
+  $("#bymer").innerHTML = bm.length ? bm.map(([n, v], i) => `<div class="acc" style="padding:9px 2px"><span style="width:18px;color:var(--m);font-weight:700">${i + 1}</span><span style="flex:1;font-size:14px">${esc(n)} <span class="sub">${cnt[n]}회</span></span><b style="font-size:14px">${won(v)}</b></div>`).join("") : `<div class="empty">내역 없음</div>`;
 }
+
+// ── 달력 (뱅크샐러드·편한가계부 방식: 날짜마다 쓴 돈, 누르면 그날 내역) ──
+function renderCal(y, m, dim, today, SR) {
+  const daily = Array(dim + 1).fill(0);
+  SR.forEach(r => { const d = +r.date.slice(8); if (d <= dim) daily[d] += r.amount; });
+  const first = new Date(y, m - 1, 1).getDay(), isCur = new Date().getMonth() + 1 === m;
+  const wk = Math.ceil((first + dim) / 7), ym = `${y}-${String(m).padStart(2, "0")}`;
+  let h = "일월화수목금토".split("").map(w => `<div class="h">${w}</div>`).join("") + Array(first).fill("<div></div>").join("");
+  for (let d = 1; d <= dim; d++) {
+    const ds = `${ym}-${String(d).padStart(2, "0")}`, dow = (first + d - 1) % 7;
+    h += `<div class="d ${d === today && isCur ? "today" : ""} ${isCur && d > today ? "fut" : ""} ${dayFilt === ds ? "sel" : ""} ${dow === 0 ? "sun" : ""}" onclick="dayFilt=dayFilt==='${ds}'?null:'${ds}';render()"><b>${d}</b>${daily[d] ? `<span>${man(daily[d]).replace("만", "만")}</span>` : ""}</div>`;
+  }
+  const tot = daily.reduce((a, b) => a + b, 0), days = daily.filter(Boolean).length;
+  $("#cal").innerHTML = `<div class="calh"><b>${m}월</b><span class="sub">하루 평균 ${won(Math.round(tot / Math.max(1, isCur ? today : dim) / 100) * 100)} · 무지출 ${Math.max(0, (isCur ? today : dim) - days)}일</span></div><div class="cal">${h}</div>`;
+}
+
+function openBudget() {
+  const opts = [500000, 800000, 1000000, 1200000, 1500000, 2000000, 3000000];
+  sheet(`<h3>한 달 예산</h3><div class="sub" style="margin:-8px 0 14px">카드·현금으로 쓰는 생활비 기준이에요. 매달 그대로 이어져요.</div>
+    <div class="chips">${opts.map(v => `<button onclick="saveBudget(${v})" class="${D.budget === v ? "on" : ""}">${man(v)}</button>`).join("")}<button onclick="const v=prompt('예산 (원)');if(v)saveBudget(v)">직접</button></div>
+    ${D.budget ? `<button class="btn gray" style="margin-top:14px" onclick="saveBudget(0)">예산 끄기</button>` : ""}
+    <button class="btn gray" style="margin-top:8px" onclick="closeSheet()">닫기</button>`);
+}
+function saveBudget(v) { D.budget = Number(String(v).replace(/[^\d]/g, "")) || 0; closeSheet(); render(); bg({mode: "setbudget", budget: D.budget}, D.budget ? `예산 ${man(D.budget)}원으로 정했어요` : "예산을 껐어요"); }
 
 function goList(card) { filt = card; tab("list"); renderList(); }
 function tab(t) {
   curTab = t;
-  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
-  ["perf", "list", "stat", "ev", "inv"].forEach(x => $("#tab-" + x).classList.toggle("hidden", x !== t));
+  document.querySelectorAll(".nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  ["home", "list", "ev", "inv"].forEach(x => $("#tab-" + x).classList.toggle("hidden", x !== t));
+  window.scrollTo(0, 0);
   $("#fab").classList.toggle("hidden", t === "inv");
 }
-document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => tab(b.dataset.t));
+document.querySelectorAll(".nav button").forEach(b => b.onclick = () => tab(b.dataset.t));
 
 // ── 수정 시트 ──
 function closeSheet() { $("#sheet").innerHTML = ""; }
@@ -472,27 +533,67 @@ function doAdd() {
 // ── 투자 자산 (나무증권, 하루 한 번 갱신) ──
 const sgn = n => n > 0 ? "up" : n < 0 ? "down" : "";
 const pm = n => (n > 0 ? "+" : n < 0 ? "-" : "") + won(Math.abs(n));
+const KIND_IC = {"은행": "🏦", "저축": "🐷", "투자": "📈", "대출": "💳", "기타": "📦"};
+let showHold = false;
 function renderInv() {
-  const I = D.invest;
-  if (!I || !I.hist || !I.hist.length) { $("#inv").innerHTML = `<div class="box"><div class="empty">나무증권 연결 전이에요.<br>연결되면 매일 아침 잔고가 여기 쌓여요.</div></div>`; return; }
-  const H = I.hist, L = H[H.length - 1], P = H.length > 1 ? H[H.length - 2] : null;
-  const dd = P ? L.total - P.total : 0, ddr = P && P.total ? dd / P.total * 100 : 0;
-  const pts = H.slice(-90), mn = Math.min(...pts.map(x => x.total)), mx = Math.max(...pts.map(x => x.total)), W = 320, Hh = 70;
-  const path = pts.map((x, i) => `${i ? "L" : "M"}${(pts.length > 1 ? i / (pts.length - 1) : 0.5) * W},${Hh - (mx > mn ? (x.total - mn) / (mx - mn) : 0.5) * (Hh - 6) - 3}`).join(" ");
-  const tot = I.holdings.reduce((a, h) => a + h.eval, 0) || 1;
+  const A = D.accounts || [], I = D.invest, L = I && I.hist && I.hist.length ? I.hist[I.hist.length - 1] : null;
+  const sum = k => A.filter(a => a.kind === k).reduce((x, a) => x + a.balance, 0);
+  const parts = [
+    ["현금·통장", sum("은행") + (L ? L.cash : 0), "#00b386"],
+    ["저축", sum("저축"), "#8b3dff"],
+    ["투자", sum("투자") + (L ? L.eval : 0), "#3182f6"],
+    ["기타", sum("기타"), "#b0b8c1"]].filter(x => x[1] > 0);
+  const debt = sum("대출"), gross = parts.reduce((x, p) => x + p[1], 0), net = gross - debt;
+  const NH = D.netHist || [], prev = NH.length > 1 ? NH[NH.length - 2] : null, dd = prev ? net - prev.total : 0;
+  const pts = NH.slice(-120), mn = Math.min(...pts.map(x => x.total)), mx = Math.max(...pts.map(x => x.total)), W = 320, Hh = 60;
+  const path = pts.map((x, i) => `${i ? "L" : "M"}${(i / Math.max(1, pts.length - 1)) * W},${Hh - (mx > mn ? (x.total - mn) / (mx - mn) : 0.5) * (Hh - 6) - 3}`).join(" ");
+  const rows = [...A.map(a => ({...a, ic: KIND_IC[a.kind] || "📦"}))];
+  if (L) rows.push({name: "나무증권", kind: "투자", balance: L.total, updated: L.date, ic: "🌳", auto: true});
+  const order = {"은행": 0, "저축": 1, "투자": 2, "기타": 3, "대출": 4};
+  rows.sort((a, b) => (order[a.kind] ?? 9) - (order[b.kind] ?? 9) || b.balance - a.balance);
+  const ago = d => { if (!d) return "입력 전"; const n = Math.round((new Date() - new Date(d + "T12:00:00")) / 864e5); return n <= 0 ? "오늘" : n === 1 ? "어제" : n + "일 전"; };
   $("#inv").innerHTML = `<div class="box">
-      <div class="label">투자 총자산 <span class="sub">· ${L.date.slice(5).replace("-", "/")} 기준</span></div>
-      <div class="big">${won(L.total)}</div>
-      <div class="sub">${P ? `전일 대비 <b class="${sgn(dd)}">${pm(dd)} (${ddr >= 0 ? "+" : ""}${ddr.toFixed(2)}%)</b> · ` : ""}평가손익 <b class="${sgn(L.pnl)}">${pm(L.pnl)} (${L.rate >= 0 ? "+" : ""}${Number(L.rate).toFixed(2)}%)</b></div>
-      ${pts.length > 1 ? `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;height:70px;margin-top:12px"><path d="${path}" fill="none" stroke="var(--b)" stroke-width="2.5" stroke-linejoin="round"/></svg>
-        <div class="bars-x"><span>${pts[0].date.slice(5).replace("-", "/")}</span><span>${L.date.slice(5).replace("-", "/")}</span></div>` : ""}
-      <div class="evsum" style="margin:14px 0 0"><div style="background:var(--bg)"><span class="sub">투자 평가</span><b>${man(L.eval)}원</b></div><div style="background:var(--bg)"><span class="sub">현금 (원·달러·CMA)</span><b>${man(L.cash)}원</b></div></div>
+      <div class="label">순자산</div><div class="big">${won(net)}</div>
+      <div class="sub">${prev ? `전일 대비 <b class="${sgn(dd)}">${pm(dd)}</b>` : "매일 기록이 쌓이면 변화가 보여요"}${debt ? ` · 대출 ${man(debt)}원 차감` : ""}</div>
+      ${gross ? `<div class="stack">${parts.map(p => `<i style="width:${p[1] / gross * 100}%;background:${p[2]}"></i>`).join("")}</div>
+      <div class="leg" style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">${parts.map(p => `<div><i style="background:${p[2]}"></i><span>${p[0]}</span><b>${man(p[1])}</b></div>`).join("")}</div>` : ""}
+      ${pts.length > 1 ? `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;height:60px;margin-top:10px"><path d="${path}" fill="none" stroke="var(--b)" stroke-width="2.5" stroke-linejoin="round"/></svg>` : ""}
     </div>
-    <div class="box"><div class="sec-t">보유 종목 ${I.holdings.length}개</div>${I.holdings.length ? I.holdings.map(h => `<div class="evrow">
-        <div class="mid" style="flex:1;min-width:0"><div class="mn" style="font-weight:600">${esc(h.name)} ${h.mkt && h.mkt !== "국내" ? `<span class="cat">${esc(h.mkt)}</span>` : ""}</div>
-          <div class="sub">${(+h.qty).toLocaleString("ko-KR")}주 · 비중 ${(h.eval / tot * 100).toFixed(0)}%</div></div>
-        <div style="text-align:right"><div style="font-weight:700">${won(h.eval)}</div><div class="sub ${sgn(h.pnl)}" style="font-weight:700">${pm(h.pnl)} (${h.rate >= 0 ? "+" : ""}${Number(h.rate).toFixed(2)}%)</div></div></div>`).join("") : `<div class="empty">보유 종목이 없어요</div>`}</div>
-    <div class="sub" style="padding:0 6px 10px">조회 전용 연결이에요. 앱·Hermes는 주문을 할 수 없어요.</div>`;
+    <div class="box"><div class="sec-t" style="display:flex;justify-content:space-between">계좌 <button class="link" onclick="openAcct()">+ 계좌 추가</button></div>
+      ${rows.length ? rows.map(a => `<div class="acc" onclick="${a.auto ? "showHold=!showHold;renderInv()" : `openAcct('${esc(a.name)}')`}">
+        <div class="ic">${a.ic}</div><div style="flex:1;min-width:0"><div style="font-weight:600;font-size:15px">${esc(a.name)}</div>
+        <div class="sub">${a.auto ? "자동 · " + ago(a.updated) : `${esc(a.kind)} · ${ago(a.updated)}${a.words ? " · 알림 자동" : ""}`}</div></div>
+        <b style="font-size:15px;${a.kind === "대출" ? "color:var(--r)" : ""}">${a.kind === "대출" ? "-" : ""}${won(a.balance)}</b></div>
+        ${a.auto && showHold && I ? `<div style="background:var(--bg);border-radius:14px;padding:4px 12px;margin-bottom:8px">
+          <div class="acc" style="cursor:default"><span class="sub" style="flex:1">투자 평가 · 손익 <b class="${sgn(L.pnl)}">${pm(L.pnl)} (${L.rate >= 0 ? "+" : ""}${Number(L.rate).toFixed(1)}%)</b></span><b style="font-size:14px">${won(L.eval)}</b></div>
+          <div class="acc" style="cursor:default"><span class="sub" style="flex:1">현금 (원·달러·CMA)</span><b style="font-size:14px">${won(L.cash)}</b></div>
+          ${I.holdings.map(h => `<div class="acc" style="cursor:default;padding:9px 0"><div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">${esc(h.name)}${h.mkt && h.mkt !== "국내" ? `<span class="cat">${esc(h.mkt)}</span>` : ""}</div></div>
+            <div style="text-align:right"><div style="font-size:14px;font-weight:700">${won(h.eval)}</div><div class="sub ${sgn(h.pnl)}" style="font-weight:700">${h.rate >= 0 ? "+" : ""}${Number(h.rate).toFixed(1)}%</div></div></div>`).join("")}</div>` : ""}`).join("")
+        : `<div class="empty">통장 잔액을 추가해 보세요.<br>은행 앱에서 보이는 금액을 한 번 넣으면 돼요.</div>`}
+    </div>
+    <div class="sub" style="padding:0 6px 10px;line-height:1.6">· 나무증권은 매일 아침 자동으로 갱신돼요(조회 전용).<br>· 통장은 직접 입력해요. '자동 갱신 단어'를 넣으면 알림에 '잔액'이 오는 계좌는 알아서 바뀌어요.</div>`;
+}
+function openAcct(name) {
+  const a = name ? (D.accounts || []).find(x => x.name === name) : {kind: "은행", balance: "", words: ""};
+  if (!a) return;
+  sheet(`<h3>${name ? esc(name) : "계좌 추가"}</h3>
+    <div class="field"><label>잔액</label><input id="acb" inputmode="numeric" value="${a.balance}" placeholder="은행 앱에 보이는 금액"></div>
+    ${name ? "" : `<div class="field"><label>이름</label><input id="acn" placeholder="예: 토스뱅크 통장, 카카오 세이프박스, ISA"></div>`}
+    <div class="label" style="margin-bottom:6px">종류</div>
+    <div class="chips" id="ack">${Object.keys(KIND_IC).map(k => `<button type="button" class="${k === a.kind ? "on" : ""}" onclick="document.querySelectorAll('#ack button').forEach(b=>b.classList.toggle('on',b===this))">${KIND_IC[k]} ${k}</button>`).join("")}</div>
+    <details style="margin:12px 0"><summary class="link" style="cursor:pointer">알림으로 자동 갱신 · 이름 바꾸기</summary>
+      <div style="margin-top:10px">${name ? `<div class="field"><label>이름</label><input id="acn" value="${esc(name)}"></div>` : ""}
+      <div class="field"><label>자동 갱신 단어 (알림에 이 단어와 '잔액'이 있으면 갱신)</label><input id="acw" value="${esc(a.words || "")}" placeholder="예: 토스뱅크"></div></div></details>
+    <button class="btn" onclick="saveAcct(${name ? `'${esc(name)}'` : "''"})">저장</button>
+    ${name ? `<button class="btn red" onclick="if(confirm('이 계좌를 지울까요?'))doEdit({mode:'acctdel',name:'${esc(name)}'},'지웠어요')">삭제</button>` : ""}
+    <button class="btn gray" onclick="closeSheet()">닫기</button>`);
+  setTimeout(() => { const e = $("#acb"); e.focus(); e.select(); }, 50);
+}
+function saveAcct(old) {
+  const name = ($("#acn")?.value || old).trim(), kind = (document.querySelector("#ack .on")?.textContent || "🏦 은행").split(" ").pop();
+  if (!name) return toast("이름을 넣어 주세요");
+  if (!String($("#acb").value).replace(/[^\d]/g, "")) return toast("잔액을 넣어 주세요");
+  doEdit({mode: "acctset", name, oldName: old || "", kind, balance: $("#acb").value, words: $("#acw")?.value ?? ""}, "저장했어요").then(ok => { if (ok) tab("inv"); });
 }
 
 // ── 경조사 장부 ──
@@ -597,6 +698,10 @@ function demoApi(p) {
     DEMO = {ok: true, month: ym, cardNames: [...names, "현금/기타", "계좌", "미분류"],
       cats: ["식비", "카페", "편의점", "배달", "마트/생활", "쇼핑", "교통", "데이트", "혼수/결혼", "경조사", "의료/미용", "운동", "구독/통신", "교회/헌금", "내 계좌 이동", "기타"],
       evKinds: ["결혼", "부고", "돌잔치", "생일", "개업/이사", "병문안", "기타"],
+      budget: 1200000,
+      accounts: [{name: "토스뱅크 통장", kind: "은행", balance: 2340000, updated: new Date().toISOString().slice(0, 10), words: "토스뱅크"},
+                 {name: "카카오뱅크 세이프박스", kind: "저축", balance: 5000000, updated: "2026-12-01"}, {name: "청년도약계좌", kind: "저축", balance: 4200000, updated: "2026-12-01"}],
+      netHist: Array.from({length: 30}, (_, i) => ({date: new Date(Date.now() - (29 - i) * 864e5).toISOString().slice(0, 10), total: 26500000 + i * 42000 + Math.round(Math.sin(i / 3) * 180000)})),
       invest: (() => { const h = []; let v = 15200000; const t0 = new Date(); for (let i = 40; i >= 0; i--) { const d = new Date(t0 - i * 864e5); v *= 1 + (Math.sin(i / 4) * 0.006 + 0.0015); h.push({date: d.toISOString().slice(0, 10), total: Math.round(v), eval: Math.round(v * 0.82), buy: 11800000, pnl: Math.round(v * 0.82 - 11800000), rate: +((v * 0.82 / 11800000 - 1) * 100).toFixed(2), cash: Math.round(v * 0.18)}); }
         return {hist: h, holdings: [{name: "삼성전자", code: "005930", mkt: "국내", qty: 60, eval: 4590000, pnl: 390000, rate: 9.29}, {name: "KODEX 200", code: "069500", mkt: "국내", qty: 80, eval: 3120000, pnl: -84000, rate: -2.62},
           {name: "애플", code: "AAPL", mkt: "미국", qty: 12, eval: 4950000, pnl: 610000, rate: 14.05}, {name: "TIGER 미국S&P500", code: "360750", mkt: "국내", qty: 90, eval: 2100000, pnl: 152000, rate: 7.8}]}; })(),

@@ -486,7 +486,7 @@ function renderInv() {
       <div class="sub">${P ? `전일 대비 <b class="${sgn(dd)}">${pm(dd)} (${ddr >= 0 ? "+" : ""}${ddr.toFixed(2)}%)</b> · ` : ""}평가손익 <b class="${sgn(L.pnl)}">${pm(L.pnl)} (${L.rate >= 0 ? "+" : ""}${Number(L.rate).toFixed(2)}%)</b></div>
       ${pts.length > 1 ? `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;height:70px;margin-top:12px"><path d="${path}" fill="none" stroke="var(--b)" stroke-width="2.5" stroke-linejoin="round"/></svg>
         <div class="bars-x"><span>${pts[0].date.slice(5).replace("-", "/")}</span><span>${L.date.slice(5).replace("-", "/")}</span></div>` : ""}
-      <div class="evsum" style="margin:14px 0 0"><div style="background:var(--bg)"><span class="sub">주식 평가</span><b>${man(L.eval)}원</b></div><div style="background:var(--bg)"><span class="sub">예수금</span><b>${man(L.cash)}원</b></div></div>
+      <div class="evsum" style="margin:14px 0 0"><div style="background:var(--bg)"><span class="sub">투자 평가</span><b>${man(L.eval)}원</b></div><div style="background:var(--bg)"><span class="sub">현금 (원·달러·CMA)</span><b>${man(L.cash)}원</b></div></div>
     </div>
     <div class="box"><div class="sec-t">보유 종목 ${I.holdings.length}개</div>${I.holdings.length ? I.holdings.map(h => `<div class="evrow">
         <div class="mid" style="flex:1;min-width:0"><div class="mn" style="font-weight:600">${esc(h.name)} ${h.mkt && h.mkt !== "국내" ? `<span class="cat">${esc(h.mkt)}</span>` : ""}</div>

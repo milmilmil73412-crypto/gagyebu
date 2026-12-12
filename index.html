@@ -36,7 +36,7 @@ button{border:0;cursor:pointer;background:none;color:inherit}
 .bars i.today{background:var(--b)}
 .bars-x{display:flex;justify-content:space-between;font-size:11px;color:var(--m);margin-top:4px}
 .tabs{display:flex;background:#e5e8eb;border-radius:14px;padding:4px;margin:4px 0 12px}
-.tabs button{flex:1;padding:9px;border-radius:10px;font-weight:700;color:var(--t2);font-size:15px}
+.tabs button{flex:1;padding:9px 2px;border-radius:10px;font-weight:700;color:var(--t2);font-size:14px}
 .tabs button.on{background:#fff;color:var(--t);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .sec-t{font-size:17px;font-weight:800;margin:0 0 12px}
 .cardrow{padding:14px 0;border-top:1px solid var(--line)}
@@ -143,7 +143,7 @@ button{border:0;cursor:pointer;background:none;color:inherit}
       <div class="bars-x"><span>1일</span><span id="lastday"></span></div>
     </div>
 
-    <div class="tabs"><button class="on" data-t="perf">실적</button><button data-t="list">내역</button><button data-t="stat">통계</button><button data-t="ev">경조사</button></div>
+    <div class="tabs"><button class="on" data-t="perf">실적</button><button data-t="list">내역</button><button data-t="stat">통계</button><button data-t="ev">경조사</button><button data-t="inv">자산</button></div>
 
     <div id="tab-perf">
       <div id="unk"></div>
@@ -170,7 +170,9 @@ button{border:0;cursor:pointer;background:none;color:inherit}
       <div class="box"><div class="sec-t">얼마 했었지? <span class="sub" style="font-weight:400">· 행사·관계별 보낸 금액</span></div><div id="evguide"></div></div>
     </div>
 
-    <button class="fab" onclick="curTab==='ev'?openEv():openAdd()" aria-label="추가">+</button>
+    <div id="tab-inv" class="hidden"><div id="inv"></div></div>
+
+    <button class="fab" id="fab" onclick="curTab==='ev'?openEv():openAdd()" aria-label="추가">+</button>
   </div>
 </div>
 <div id="sheet"></div>
@@ -277,7 +279,7 @@ function render() {
       ${pace}<div class="memo">${esc(c.memo)}</div></div>`;
   }).join("");
 
-  renderList(); renderStat(); renderEv();
+  renderList(); renderStat(); renderEv(); renderInv();
 }
 
 const isTr = r => r.type === "송금" || r.type === "입금";
@@ -322,7 +324,8 @@ function goList(card) { filt = card; tab("list"); renderList(); }
 function tab(t) {
   curTab = t;
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
-  ["perf", "list", "stat", "ev"].forEach(x => $("#tab-" + x).classList.toggle("hidden", x !== t));
+  ["perf", "list", "stat", "ev", "inv"].forEach(x => $("#tab-" + x).classList.toggle("hidden", x !== t));
+  $("#fab").classList.toggle("hidden", t === "inv");
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => tab(b.dataset.t));
 
@@ -466,6 +469,32 @@ function doAdd() {
           spend: addKind === "송금" ? (selCat && selCat !== "내 계좌 이동" ? "Y" : "N") : ""}, "추가했어요");
 }
 
+// ── 투자 자산 (나무증권, 하루 한 번 갱신) ──
+const sgn = n => n > 0 ? "up" : n < 0 ? "down" : "";
+const pm = n => (n > 0 ? "+" : n < 0 ? "-" : "") + won(Math.abs(n));
+function renderInv() {
+  const I = D.invest;
+  if (!I || !I.hist || !I.hist.length) { $("#inv").innerHTML = `<div class="box"><div class="empty">나무증권 연결 전이에요.<br>연결되면 매일 아침 잔고가 여기 쌓여요.</div></div>`; return; }
+  const H = I.hist, L = H[H.length - 1], P = H.length > 1 ? H[H.length - 2] : null;
+  const dd = P ? L.total - P.total : 0, ddr = P && P.total ? dd / P.total * 100 : 0;
+  const pts = H.slice(-90), mn = Math.min(...pts.map(x => x.total)), mx = Math.max(...pts.map(x => x.total)), W = 320, Hh = 70;
+  const path = pts.map((x, i) => `${i ? "L" : "M"}${(pts.length > 1 ? i / (pts.length - 1) : 0.5) * W},${Hh - (mx > mn ? (x.total - mn) / (mx - mn) : 0.5) * (Hh - 6) - 3}`).join(" ");
+  const tot = I.holdings.reduce((a, h) => a + h.eval, 0) || 1;
+  $("#inv").innerHTML = `<div class="box">
+      <div class="label">투자 총자산 <span class="sub">· ${L.date.slice(5).replace("-", "/")} 기준</span></div>
+      <div class="big">${won(L.total)}</div>
+      <div class="sub">${P ? `전일 대비 <b class="${sgn(dd)}">${pm(dd)} (${ddr >= 0 ? "+" : ""}${ddr.toFixed(2)}%)</b> · ` : ""}평가손익 <b class="${sgn(L.pnl)}">${pm(L.pnl)} (${L.rate >= 0 ? "+" : ""}${Number(L.rate).toFixed(2)}%)</b></div>
+      ${pts.length > 1 ? `<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;height:70px;margin-top:12px"><path d="${path}" fill="none" stroke="var(--b)" stroke-width="2.5" stroke-linejoin="round"/></svg>
+        <div class="bars-x"><span>${pts[0].date.slice(5).replace("-", "/")}</span><span>${L.date.slice(5).replace("-", "/")}</span></div>` : ""}
+      <div class="evsum" style="margin:14px 0 0"><div style="background:var(--bg)"><span class="sub">주식 평가</span><b>${man(L.eval)}원</b></div><div style="background:var(--bg)"><span class="sub">예수금</span><b>${man(L.cash)}원</b></div></div>
+    </div>
+    <div class="box"><div class="sec-t">보유 종목 ${I.holdings.length}개</div>${I.holdings.length ? I.holdings.map(h => `<div class="evrow">
+        <div class="mid" style="flex:1;min-width:0"><div class="mn" style="font-weight:600">${esc(h.name)} ${h.mkt && h.mkt !== "국내" ? `<span class="cat">${esc(h.mkt)}</span>` : ""}</div>
+          <div class="sub">${(+h.qty).toLocaleString("ko-KR")}주 · 비중 ${(h.eval / tot * 100).toFixed(0)}%</div></div>
+        <div style="text-align:right"><div style="font-weight:700">${won(h.eval)}</div><div class="sub ${sgn(h.pnl)}" style="font-weight:700">${pm(h.pnl)} (${h.rate >= 0 ? "+" : ""}${Number(h.rate).toFixed(2)}%)</div></div></div>`).join("") : `<div class="empty">보유 종목이 없어요</div>`}</div>
+    <div class="sub" style="padding:0 6px 10px">조회 전용 연결이에요. 앱·Hermes는 주문을 할 수 없어요.</div>`;
+}
+
 // ── 경조사 장부 ──
 function renderEv() {
   const all = D.events || [], q = ($("#evq")?.value || "").trim().toLowerCase();
@@ -568,6 +597,9 @@ function demoApi(p) {
     DEMO = {ok: true, month: ym, cardNames: [...names, "현금/기타", "계좌", "미분류"],
       cats: ["식비", "카페", "편의점", "배달", "마트/생활", "쇼핑", "교통", "데이트", "혼수/결혼", "경조사", "의료/미용", "운동", "구독/통신", "교회/헌금", "내 계좌 이동", "기타"],
       evKinds: ["결혼", "부고", "돌잔치", "생일", "개업/이사", "병문안", "기타"],
+      invest: (() => { const h = []; let v = 15200000; const t0 = new Date(); for (let i = 40; i >= 0; i--) { const d = new Date(t0 - i * 864e5); v *= 1 + (Math.sin(i / 4) * 0.006 + 0.0015); h.push({date: d.toISOString().slice(0, 10), total: Math.round(v), eval: Math.round(v * 0.82), buy: 11800000, pnl: Math.round(v * 0.82 - 11800000), rate: +((v * 0.82 / 11800000 - 1) * 100).toFixed(2), cash: Math.round(v * 0.18)}); }
+        return {hist: h, holdings: [{name: "삼성전자", code: "005930", mkt: "국내", qty: 60, eval: 4590000, pnl: 390000, rate: 9.29}, {name: "KODEX 200", code: "069500", mkt: "국내", qty: 80, eval: 3120000, pnl: -84000, rate: -2.62},
+          {name: "애플", code: "AAPL", mkt: "미국", qty: 12, eval: 4950000, pnl: 610000, rate: 14.05}, {name: "TIGER 미국S&P500", code: "360750", mkt: "국내", qty: 90, eval: 2100000, pnl: 152000, rate: 7.8}]}; })(),
       events: [{row: 2, date: "2026-11-21", dir: "보냄", name: "김철수", rel: "회사", kind: "결혼", amount: 100000, memo: "본인 참석"},
                {row: 3, date: "2026-10-03", dir: "보냄", name: "이영희", rel: "대학교", kind: "결혼", amount: 100000, memo: ""},
                {row: 4, date: "2026-09-12", dir: "보냄", name: "박부장", rel: "회사", kind: "부고", amount: 50000, memo: "조문"},

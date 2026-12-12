@@ -70,6 +70,28 @@ button{border:0;cursor:pointer;background:none;color:inherit}
 .filter{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-4px -2px 10px;padding:2px}
 .filter button{white-space:nowrap;padding:7px 12px;border-radius:18px;background:var(--card);font-size:13px;font-weight:600;color:var(--t2)}
 .filter button.on{background:var(--t);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.chips button{padding:7px 11px;border-radius:16px;background:var(--bg);font-size:13px;font-weight:600;color:var(--t2)}
+.chips button.on{background:var(--b);color:#fff}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;padding:9px;border-radius:9px;font-weight:700;font-size:14px;color:var(--t2)}
+.seg button.on{background:#fff;color:var(--t);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.cat{display:inline-block;font-size:11px;font-weight:700;color:var(--b);background:var(--bl);border-radius:6px;padding:1px 6px;margin-left:4px}
+.tx .amt.plus{color:var(--g)}
+.tx .amt.muted{color:var(--m)}
+.fchip{display:inline-flex;align-items:center;gap:6px;background:var(--t);color:#fff;border-radius:16px;padding:6px 12px;font-size:13px;font-weight:700;margin:0 0 10px}
+.search{width:100%;padding:12px 14px;border:0;border-radius:14px;font-size:16px;background:var(--card);margin-bottom:12px}
+.evsum{display:flex;gap:8px;margin-bottom:12px}
+.evsum div{flex:1;background:var(--card);border-radius:16px;padding:12px 14px}
+.evsum b{display:block;font-size:19px;margin-top:2px}
+.evrow{display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid var(--line)}
+.evrow:first-child{border-top:0}
+.evrow .dir{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.evrow .dir.out{background:var(--rl);color:var(--r)}.evrow .dir.in{background:var(--gl);color:var(--g)}
+.guide td{padding:7px 4px;font-size:13px;border-top:1px solid var(--line)}
+.guide{width:100%;border-collapse:collapse}
+.guide th{font-size:12px;color:var(--m);text-align:left;padding:0 4px 6px;font-weight:600}
+.link{color:var(--b);font-weight:700;font-size:13px}
 .empty{text-align:center;color:var(--m);padding:30px 0;font-size:14px}
 .fab{position:fixed;right:max(18px,calc(50% - 262px));bottom:calc(env(safe-area-inset-bottom) + 22px);width:58px;height:58px;border-radius:50%;background:var(--b);color:#fff;font-size:30px;box-shadow:0 6px 16px rgba(49,130,246,.4)}
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center;z-index:9}
@@ -121,7 +143,7 @@ button{border:0;cursor:pointer;background:none;color:inherit}
       <div class="bars-x"><span>1일</span><span id="lastday"></span></div>
     </div>
 
-    <div class="tabs"><button class="on" data-t="perf">카드 실적</button><button data-t="list">내역</button><button data-t="stat">통계</button></div>
+    <div class="tabs"><button class="on" data-t="perf">실적</button><button data-t="list">내역</button><button data-t="stat">통계</button><button data-t="ev">경조사</button></div>
 
     <div id="tab-perf">
       <div id="unk"></div>
@@ -130,23 +152,32 @@ button{border:0;cursor:pointer;background:none;color:inherit}
     </div>
 
     <div id="tab-list" class="hidden">
+      <div id="fchip"></div>
       <div class="filter" id="filter"></div>
       <div class="box" id="list"></div>
     </div>
 
     <div id="tab-stat" class="hidden">
+      <div class="box"><div class="sec-t">분류별 <span class="sub" style="font-weight:400">· 누르면 내역</span></div><div id="bycat"></div></div>
       <div class="box"><div class="sec-t">카드별</div><div id="bycard"></div></div>
       <div class="box"><div class="sec-t">많이 쓴 곳</div><div id="bymer"></div></div>
     </div>
 
-    <button class="fab" onclick="openAdd()" aria-label="직접 입력">+</button>
+    <div id="tab-ev" class="hidden">
+      <input class="search" id="evq" placeholder="이름·관계·행사로 찾기 (예: 김철수, 회사, 결혼)" oninput="renderEv()">
+      <div class="evsum" id="evsum"></div>
+      <div class="box"><div class="sec-t" style="display:flex;justify-content:space-between">기록 <button class="link" onclick="openEv()">+ 기록 추가</button></div><div id="evlist"></div></div>
+      <div class="box"><div class="sec-t">얼마 했었지? <span class="sub" style="font-weight:400">· 행사·관계별 보낸 금액</span></div><div id="evguide"></div></div>
+    </div>
+
+    <button class="fab" onclick="curTab==='ev'?openEv():openAdd()" aria-label="추가">+</button>
   </div>
 </div>
 <div id="sheet"></div>
 
 <script>
 const LS = "gagyebu-cfg", CACHE = "gagyebu-dash";
-let cfg = null, D = null, filt = "전체";
+let cfg = null, D = null, filt = "전체", catFilt = null, curTab = "perf";
 const $ = s => document.querySelector(s);
 const won = n => (Math.round(Number(n) || 0)).toLocaleString("ko-KR") + "원";
 const man = n => { n = Number(n) || 0; return n >= 10000 ? (n / 10000).toLocaleString("ko-KR", {maximumFractionDigits: 1}) + "만" : n.toLocaleString("ko-KR"); };
@@ -154,7 +185,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&
 const COLORS = ["#3182f6", "#00b386", "#ff8a00", "#8b3dff", "#f04452", "#00a6d6", "#ffb800", "#4e5968", "#e86fb6", "#6b7684"];
 const colorOf = name => { const i = (D?.cardNames || []).indexOf(name); return i < 0 ? "#b0b8c1" : COLORS[i % COLORS.length]; };
 const short = n => String(n).replace(/^(KB국민|우리|카카오뱅크|하나|롯데)\s*/, "").replace(/\(삼성\)/, "").replace(/\s*(체크|CHECK|COOKIE CHECK)$/i, "").trim() || n;
-const avatar = n => n === "미분류" ? "?" : n === "현금/기타" ? "₩" : short(n).replace(/[^가-힣A-Za-z]/g, "").slice(0, 2);
+const avatar = n => n === "미분류" ? "?" : n === "현금/기타" ? "₩" : n === "계좌" ? "↔" : short(n).replace(/[^가-힣A-Za-z]/g, "").slice(0, 2);
 function toast(m) { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
 
 // ── 설정: #u=...&k=... 링크로 한 번 열면 기기에 저장 ──
@@ -204,14 +235,15 @@ function render() {
   const left = dim - today + 1;
   $("#title").textContent = `${m}월 가계부`;
   $("#upd").textContent = `갱신 ${D.updated || ""}`;
-  const total = D.rows.reduce((s, r) => s + r.amount, 0);
+  const spendRows = D.rows.filter(r => r.spend !== false);
+  const total = spendRows.reduce((s, r) => s + r.amount, 0);
   $("#mlabel").textContent = `${m}월 쓴 돈`;
   $("#total").textContent = won(total);
   const diff = total - (D.prevSameDay || 0);
   $("#cmp").innerHTML = D.prevTotal ? `지난달 같은 날보다 <b class="${diff > 0 ? "up" : "down"}">${won(Math.abs(diff))} ${diff > 0 ? "더" : "덜"}</b> 썼어요` : "지난달 기록이 아직 없어요";
   // 일별 막대
   const daily = Array(dim).fill(0);
-  D.rows.forEach(r => { const d = Number(r.date.slice(8)); if (d >= 1 && d <= dim) daily[d - 1] += Math.max(0, r.amount); });
+  spendRows.forEach(r => { const d = Number(r.date.slice(8)); if (d >= 1 && d <= dim) daily[d - 1] += Math.max(0, r.amount); });
   const mx = Math.max(...daily, 1);
   $("#bars").innerHTML = daily.map((v, i) => `<i class="${i + 1 === today ? "today" : ""}" style="height:${Math.max(3, v / mx * 100)}%" title="${i + 1}일 ${won(v)}"></i>`).join("");
   $("#lastday").textContent = dim + "일";
@@ -245,44 +277,51 @@ function render() {
       ${pace}<div class="memo">${esc(c.memo)}</div></div>`;
   }).join("");
 
-  renderList(); renderStat();
+  renderList(); renderStat(); renderEv();
 }
 
+const isTr = r => r.type === "송금" || r.type === "입금";
 function renderList() {
-  const names = ["전체", ...new Set(D.rows.map(r => r.card))];
+  const names = ["전체", "분류 없음", ...new Set(D.rows.map(r => r.card))];
   if (!names.includes(filt)) filt = "전체";
-  $("#filter").innerHTML = names.map(n => `<button class="${n === filt ? "on" : ""}" onclick="filt='${esc(n)}';renderList()">${esc(n === "전체" ? n : short(n))}</button>`).join("");
-  const rows = D.rows.filter(r => filt === "전체" || r.card === filt);
+  $("#fchip").innerHTML = catFilt ? `<span class="fchip" onclick="catFilt=null;renderList()">분류: ${esc(catFilt)} ✕</span>` : "";
+  $("#filter").innerHTML = names.map(n => `<button class="${n === filt ? "on" : ""}" onclick="filt='${esc(n)}';renderList()">${esc(n === "계좌" ? "송금·입금" : (n === "전체" || n === "분류 없음") ? n : short(n))}</button>`).join("");
+  const rows = D.rows.filter(r => (filt === "전체" || (filt === "분류 없음" ? !r.cat : r.card === filt)) && (!catFilt || r.cat === catFilt));
   if (!rows.length) { $("#list").innerHTML = `<div class="empty">이번 달 내역이 없어요</div>`; return; }
   const byDay = {};
   rows.forEach(r => (byDay[r.date] = byDay[r.date] || []).push(r));
   const W = "일월화수목금토";
   $("#list").innerHTML = Object.keys(byDay).sort().reverse().map(d => {
-    const dt = new Date(d + "T12:00:00"), sum = byDay[d].reduce((s, r) => s + r.amount, 0);
+    const dt = new Date(d + "T12:00:00"), sum = byDay[d].filter(r => r.spend !== false).reduce((s, r) => s + r.amount, 0);
     return `<div class="day"><span>${dt.getMonth() + 1}월 ${dt.getDate()}일 ${W[dt.getDay()]}요일</span><span>${won(sum)}</span></div>` +
       byDay[d].map(r => `<div class="tx" onclick="openEdit(${r.row})">
         <div class="av" style="background:${colorOf(r.card)}">${esc(avatar(r.card))}</div>
-        <div class="mid"><div class="mn">${esc(r.merchant)}</div><div class="mc ${r.card === "미분류" ? "warn" : ""}">${r.time} · ${esc(r.card === "미분류" ? "카드 지정 필요" : short(r.card))}${r.counts === "N" ? " · 실적 제외" : ""}</div></div>
-        <div class="amt ${r.amount < 0 ? "minus" : ""}">${r.amount < 0 ? "" : "-"}${won(Math.abs(r.amount))}${r.amount < 0 ? " 취소" : ""}</div></div>`).join("");
+        <div class="mid"><div class="mn">${esc(r.merchant)}${r.cat ? `<span class="cat">${esc(r.cat)}</span>` : ""}</div><div class="mc ${r.card === "미분류" ? "warn" : ""}">${r.time} · ${esc(r.card === "미분류" ? "카드 지정 필요" : isTr(r) ? r.type : short(r.card))}${!isTr(r) && r.counts === "N" ? " · 실적 제외" : ""}${isTr(r) && r.type === "송금" && !r.spend ? " · 지출 제외" : ""}${r.memo ? " · " + esc(r.memo) : ""}</div></div>
+        ${r.type === "입금" ? `<div class="amt plus">+${won(r.amount)}</div>`
+          : `<div class="amt ${r.amount < 0 ? "minus" : r.spend === false ? "muted" : ""}">${r.amount < 0 ? "" : "-"}${won(Math.abs(r.amount))}${r.amount < 0 ? " 취소" : ""}</div>`}</div>`).join("");
   }).join("");
 }
 
 function renderStat() {
-  const total = D.rows.reduce((s, r) => s + r.amount, 0) || 1;
-  const agg = key => { const o = {}; D.rows.forEach(r => o[r[key]] = (o[r[key]] || 0) + r.amount); return Object.entries(o).sort((a, b) => b[1] - a[1]); };
-  const bar = (n, v, c) => `<div style="margin:10px 0"><div class="cr-h"><span style="font-size:14px;font-weight:600">${esc(n)}</span><span style="font-size:14px;font-weight:700">${won(v)}</span></div>
+  const SR = D.rows.filter(r => r.spend !== false);
+  const total = SR.reduce((s, r) => s + r.amount, 0) || 1;
+  const agg = key => { const o = {}; SR.forEach(r => { const k = r[key] || "분류 없음"; o[k] = (o[k] || 0) + r.amount; }); return Object.entries(o).sort((a, b) => b[1] - a[1]); };
+  const bar = (n, v, c, click) => `<div style="margin:10px 0" ${click ? `onclick="${click}"` : ""}><div class="cr-h"><span style="font-size:14px;font-weight:600">${esc(n)}</span><span style="font-size:14px;font-weight:700">${won(v)}</span></div>
     <div class="prog" style="height:8px;margin:6px 0 0"><div class="fill" style="width:${Math.max(1, v / total * 100)}%;background:${c}"></div></div></div>`;
+  const bk = agg("cat");
+  $("#bycat").innerHTML = bk.length ? bk.map(([n, v], i) => bar(n, v, COLORS[i % COLORS.length], n === "분류 없음" ? "filt='분류 없음';catFilt=null;tab('list');renderList()" : `catFilt='${esc(n)}';filt='전체';tab('list');renderList()`)).join("") : `<div class="empty">내역 없음</div>`;
   const bc = agg("card");
   $("#bycard").innerHTML = bc.length ? bc.map(([n, v]) => bar(short(n), v, colorOf(n))).join("") : `<div class="empty">내역 없음</div>`;
-  const cnt = {}; D.rows.forEach(r => cnt[r.merchant] = (cnt[r.merchant] || 0) + 1);
+  const cnt = {}; SR.forEach(r => cnt[r.merchant] = (cnt[r.merchant] || 0) + 1);
   const bm = agg("merchant").slice(0, 10);
   $("#bymer").innerHTML = bm.length ? bm.map(([n, v]) => bar(`${n} · ${cnt[n]}회`, v, "#3182f6")).join("") : `<div class="empty">내역 없음</div>`;
 }
 
 function goList(card) { filt = card; tab("list"); renderList(); }
 function tab(t) {
+  curTab = t;
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
-  ["perf", "list", "stat"].forEach(x => $("#tab-" + x).classList.toggle("hidden", x !== t));
+  ["perf", "list", "stat", "ev"].forEach(x => $("#tab-" + x).classList.toggle("hidden", x !== t));
 }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => tab(b.dataset.t));
 
@@ -292,32 +331,146 @@ function sheet(html) {
   $("#sheet").innerHTML = `<div class="sheet-bg" onclick="if(event.target===this)closeSheet()"><div class="sheet">${html}</div></div>`;
 }
 const cardOpts = sel => (D?.cardNames || []).map(n => `<option ${n === sel ? "selected" : ""}>${esc(n)}</option>`).join("");
+let selCat = "";
+function catChips(cur) {
+  selCat = cur || "";
+  const list = [...new Set([...(D?.cats || []), ...(cur ? [cur] : [])])];
+  return `<div class="chips" id="cchips">${list.map(c => `<button type="button" class="${c === selCat ? "on" : ""}" onclick="pickCat(this,'${esc(c)}')">${esc(c)}</button>`).join("")}
+    <button type="button" onclick="newCat()">+ 새 분류</button></div>`;
+}
+function pickCat(el, c) {
+  selCat = selCat === c ? "" : c;
+  document.querySelectorAll("#cchips button").forEach(b => b.classList.toggle("on", b.textContent === selCat));
+  const rl = $("#rulebox"); if (rl) rl.classList.toggle("hidden", !selCat);
+}
+function newCat() {
+  const n = (prompt("새 분류 이름 (예: 데이트, 신혼집)") || "").trim().slice(0, 20);
+  if (!n) return;
+  if (!D.cats.includes(n)) D.cats.push(n);
+  const box = $("#cchips"); box.outerHTML = catChips(n);
+  const rl = $("#rulebox"); if (rl) rl.classList.remove("hidden");
+}
 function openEdit(row) {
   const r = D.rows.find(x => x.row === row); if (!r) return;
+  const tr = isTr(r);
   sheet(`<h3>${esc(r.merchant)}</h3>
-    <div class="sub" style="margin:-8px 0 14px">${r.date} ${r.time} · ${won(r.amount)}${r.counts === "N" ? " · 실적 제외" : ""}</div>
-    <div class="field"><label>카드</label><select id="ec">${cardOpts(r.card)}</select></div>
-    <button class="btn" onclick="doEdit({mode:'setcard',row:${row},card:$('#ec').value},'카드를 바꿨어요')">저장</button>
+    <div class="sub" style="margin:-8px 0 14px">${r.date} ${r.time} · ${tr ? r.type : "카드 결제"}</div>
+    <div class="field"><label>분류</label>${catChips(r.cat)}</div>
+    <label class="chk ${r.cat ? "" : "hidden"}" id="rulebox"><input type="checkbox" id="erule"> '${esc(r.merchant)}'는 앞으로도 이 분류로 자동 지정</label>
+    <div class="field"><label>메모</label><input id="ememo" value="${esc(r.memo)}" placeholder="예: 철수 결혼식, 웨딩홀 계약금"></div>
+    <div class="row2"><div class="field" style="flex:1.3"><label>${tr ? "이름" : "가맹점"}</label><input id="emer" value="${esc(r.merchant)}"></div>
+      <div class="field" style="flex:1"><label>금액</label><input id="eamt" inputmode="numeric" value="${r.amount}"></div></div>
+    ${tr ? "" : `<div class="field"><label>카드</label><select id="ec">${cardOpts(r.card)}</select></div>
+      <label class="chk"><input type="checkbox" id="ecnt" ${r.counts === "N" ? "" : "checked"}> 카드 실적에 포함</label>`}
+    ${r.type === "입금" ? "" : `<label class="chk"><input type="checkbox" id="espd" ${r.spend !== false ? "checked" : ""}> 이번 달 쓴 돈에 포함${tr ? " (내 계좌 이동이면 끄기)" : ""}</label>`}
+    <button class="btn" onclick="saveEdit(${row})">저장</button>
+    <button class="btn gray" onclick="toEv(${row})">🎁 경조사 장부에 기록</button>
     <button class="btn red" onclick="if(confirm('이 내역을 지울까요?'))doEdit({mode:'delete',row:${row}},'지웠어요')">삭제</button>
     <button class="btn gray" onclick="closeSheet()">닫기</button>`);
 }
+function saveEdit(row) {
+  const p = {mode: "update", row, cat: selCat, memo: $("#ememo").value, merchant: $("#emer").value, amount: $("#eamt").value,
+             rule: $("#erule")?.checked && selCat ? "Y" : "N"};
+  if ($("#ec")) p.card = $("#ec").value;
+  if ($("#ecnt")) p.counts = $("#ecnt").checked ? "Y" : "N";
+  if ($("#espd")) p.spend = $("#espd").checked ? "Y" : "N";
+  const goEv = selCat === "경조사";
+  doEdit(p, "저장했어요").then(ok => { if (ok && goEv && confirm("경조사 장부에도 기록할까요? (나중에 이름으로 찾아볼 수 있어요)")) toEv(row); });
+}
+function toEv(row) {
+  const r = D.rows.find(x => x.row === row); if (!r) return;
+  openEv(null, {date: r.date, dir: r.type === "입금" ? "받음" : "보냄", name: r.merchant, amount: Math.abs(r.amount), memo: r.memo, kind: /결혼|축의|웨딩/.test(r.memo + r.merchant) ? "결혼" : /부고|부의|조의|장례/.test(r.memo + r.merchant) ? "부고" : ""});
+}
+let addKind = "승인";
 function openAdd() {
   const t = new Date(), d = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
+  addKind = "승인";
   sheet(`<h3>직접 입력</h3>
-    <div class="field"><label>금액 (취소·환불은 -)</label><input id="aa" inputmode="numeric" placeholder="예: 12000"></div>
-    <div class="field"><label>어디서</label><input id="am" placeholder="예: 경동시장"></div>
-    <div class="row2"><div class="field" style="flex:1.3"><label>카드</label><select id="ac">${cardOpts("현금/기타")}</select></div>
+    <div class="seg" id="akind"><button class="on" onclick="setKind(this,'승인')">결제</button><button onclick="setKind(this,'송금')">송금</button><button onclick="setKind(this,'입금')">입금</button></div>
+    <div class="field"><label>금액 (결제 취소·환불은 -)</label><input id="aa" inputmode="numeric" placeholder="예: 12000"></div>
+    <div class="field"><label id="amlab">어디서</label><input id="am" placeholder="예: 경동시장"></div>
+    <div class="row2"><div class="field" style="flex:1.3" id="acbox"><label>카드</label><select id="ac">${cardOpts("현금/기타")}</select></div>
       <div class="field" style="flex:1"><label>날짜</label><input id="ad" type="date" value="${d}"></div></div>
-    <label class="chk"><input type="checkbox" id="an" checked> 카드 실적에 포함</label>
-    <button class="btn" onclick="doEdit({mode:'manual',amount:$('#aa').value,merchant:$('#am').value,card:$('#ac').value,date:$('#ad').value,counts:$('#an').checked?'Y':'N'},'추가했어요')">추가</button>
+    <div class="field"><label>분류</label>${catChips("")}</div>
+    <div class="field"><label>메모</label><input id="amemo" placeholder="선택"></div>
+    <label class="chk" id="ancnt"><input type="checkbox" id="an" checked> 카드 실적에 포함</label>
+    <label class="chk hidden" id="aspd"><input type="checkbox" id="asp"> 이번 달 쓴 돈에 포함</label>
+    <button class="btn" onclick="doAdd()">추가</button>
     <button class="btn gray" onclick="closeSheet()">닫기</button>`);
   setTimeout(() => $("#aa").focus(), 50);
 }
+function setKind(el, k) {
+  addKind = k;
+  document.querySelectorAll("#akind button").forEach(b => b.classList.toggle("on", b === el));
+  const tr = k !== "승인";
+  $("#acbox").classList.toggle("hidden", tr); $("#ancnt").classList.toggle("hidden", tr);
+  $("#aspd").classList.toggle("hidden", k !== "송금");
+  $("#amlab").textContent = tr ? (k === "송금" ? "받는 사람" : "보낸 사람") : "어디서";
+}
+function doAdd() {
+  doEdit({mode: "manual", kind: addKind, amount: $("#aa").value, merchant: $("#am").value, card: addKind === "승인" ? $("#ac").value : "계좌",
+          date: $("#ad").value, cat: selCat, memo: $("#amemo").value, counts: $("#an").checked ? "Y" : "N",
+          spend: addKind === "송금" ? ($("#asp").checked ? "Y" : "N") : ""}, "추가했어요");
+}
+
+// ── 경조사 장부 ──
+function renderEv() {
+  const all = D.events || [], q = ($("#evq")?.value || "").trim().toLowerCase();
+  const L = q ? all.filter(e => [e.name, e.rel, e.kind, e.memo].join(" ").toLowerCase().includes(q)) : all;
+  const sum = d => L.filter(e => e.dir === d).reduce((a, e) => a + e.amount, 0);
+  $("#evsum").innerHTML = `<div><span class="sub">보낸 돈 ${L.filter(e => e.dir === "보냄").length}건</span><b class="up">${won(sum("보냄"))}</b></div>
+    <div><span class="sub">받은 돈 ${L.filter(e => e.dir === "받음").length}건</span><b style="color:var(--g)">${won(sum("받음"))}</b></div>`;
+  $("#evlist").innerHTML = L.length ? L.map(e => `<div class="evrow" onclick="openEv(${e.row})">
+      <div class="dir ${e.dir === "받음" ? "in" : "out"}">${e.dir === "받음" ? "받음" : "보냄"}</div>
+      <div class="mid" style="flex:1;min-width:0"><div class="mn" style="font-weight:600">${esc(e.name)}${e.rel ? ` <span class="sub">· ${esc(e.rel)}</span>` : ""}${e.kind ? `<span class="cat">${esc(e.kind)}</span>` : ""}</div>
+        <div class="sub">${e.date}${e.memo ? " · " + esc(e.memo) : ""}</div></div>
+      <div style="font-weight:700;white-space:nowrap">${won(e.amount)}</div></div>`).join("")
+    : `<div class="empty">${q ? "찾는 기록이 없어요" : "아직 기록이 없어요.<br>송금 내역에서 '🎁 경조사 장부에 기록'을 누르거나 + 로 추가하세요."}</div>`;
+  // 행사·관계별 보낸 금액 기준표
+  const g = {};
+  all.filter(e => e.dir === "보냄").forEach(e => { const k = (e.kind || "기타") + "|" + (e.rel || "관계 미입력"); (g[k] = g[k] || []).push(e.amount); });
+  const rows = Object.entries(g).sort((a, b) => b[1].length - a[1].length);
+  $("#evguide").innerHTML = rows.length ? `<table class="guide"><tr><th>행사</th><th>관계</th><th>보통</th><th>범위</th></tr>${rows.map(([k, v]) => {
+      const [kind, rel] = k.split("|"), sv = [...v].sort((a, b) => a - b), med = sv[Math.floor((sv.length - 1) / 2)];
+      return `<tr><td>${esc(kind)}</td><td>${esc(rel)}</td><td><b>${man(med)}</b> <span class="sub">${v.length}건</span></td><td class="sub">${sv.length > 1 ? man(sv[0]) + "~" + man(sv[sv.length - 1]) : "-"}</td></tr>`; }).join("")}</table>`
+    : `<div class="empty">보낸 기록이 쌓이면 행사·관계별로 보통 얼마 했는지 보여줘요</div>`;
+}
+function openEv(row, pre) {
+  const e = row ? (D.events || []).find(x => x.row === row) : Object.assign({dir: "보냄", date: new Date().toISOString().slice(0, 10)}, pre || {});
+  if (!e) return;
+  const kinds = D.evKinds || ["결혼", "부고", "돌잔치", "생일", "개업/이사", "병문안", "기타"];
+  const rels = [...new Set((D.events || []).map(x => x.rel).filter(Boolean))];
+  sheet(`<h3>${row ? "경조사 기록 수정" : "경조사 기록"}</h3>
+    <div class="seg" id="evdir"><button class="${e.dir !== "받음" ? "on" : ""}" onclick="evDir(this)">보냄</button><button class="${e.dir === "받음" ? "on" : ""}" onclick="evDir(this)">받음</button></div>
+    <div class="row2"><div class="field" style="flex:1.2"><label>이름</label><input id="evn" value="${esc(e.name || "")}" placeholder="예: 김철수"></div>
+      <div class="field" style="flex:1"><label>관계</label><input id="evr" list="rels" value="${esc(e.rel || "")}" placeholder="회사 동기"><datalist id="rels">${rels.map(r => `<option value="${esc(r)}">`).join("")}</datalist></div></div>
+    <div class="field"><label>행사</label><div class="chips" id="evk">${kinds.map(k => `<button type="button" class="${k === e.kind ? "on" : ""}" onclick="evKind(this)">${esc(k)}</button>`).join("")}</div></div>
+    <div class="row2"><div class="field" style="flex:1.2"><label>금액</label><input id="eva" inputmode="numeric" value="${e.amount || ""}" placeholder="100000"></div>
+      <div class="field" style="flex:1"><label>날짜</label><input id="evd" type="date" value="${e.date || ""}"></div></div>
+    <div class="field"><label>메모</label><input id="evm" value="${esc(e.memo || "")}" placeholder="예: 본인 참석, 식권 2장, 화환"></div>
+    <div id="evhint" class="sub" style="margin:-4px 0 10px"></div>
+    <button class="btn" onclick="saveEv(${row || 0})">저장</button>
+    ${row ? `<button class="btn red" onclick="if(confirm('이 기록을 지울까요?'))doEdit({mode:'evdel',row:${row}},'지웠어요')">삭제</button>` : ""}
+    <button class="btn gray" onclick="closeSheet()">닫기</button>`);
+  const hint = () => { const n = $("#evn").value.trim(); if (!n) return $("#evhint").innerHTML = "";
+    const h = (D.events || []).filter(x => x.name === n && x.row !== row);
+    $("#evhint").innerHTML = h.length ? "📒 " + esc(n) + "님과 예전 기록: " + h.map(x => `${x.date.slice(0, 7)} ${x.dir} ${man(x.amount)}원${x.kind ? "(" + esc(x.kind) + ")" : ""}`).join(", ") : ""; };
+  $("#evn").addEventListener("input", hint); hint();
+}
+function evDir(el) { document.querySelectorAll("#evdir button").forEach(b => b.classList.toggle("on", b === el)); }
+function evKind(el) { const on = !el.classList.contains("on"); document.querySelectorAll("#evk button").forEach(b => b.classList.remove("on")); if (on) el.classList.add("on"); }
+function saveEv(row) {
+  const p = {mode: row ? "evupdate" : "evadd", dir: document.querySelector("#evdir .on").textContent, name: $("#evn").value, rel: $("#evr").value,
+             kind: document.querySelector("#evk .on")?.textContent || "", amount: $("#eva").value, date: $("#evd").value, memo: $("#evm").value};
+  if (row) p.row = row;
+  if (!p.name.trim() || !Number(String(p.amount).replace(/[^\d]/g, ""))) return toast("이름과 금액을 넣어 주세요");
+  doEdit(p, "기록했어요").then(ok => { if (ok) tab("ev"); });
+}
 async function doEdit(p, msg) {
-  if (p.mode === "manual" && !Number(String(p.amount).replace(/[^\d-]/g, ""))) return toast("금액을 넣어 주세요");
+  if (p.mode === "manual" && !Number(String(p.amount).replace(/[^\d-]/g, ""))) { toast("금액을 넣어 주세요"); return false; }
   document.querySelectorAll(".sheet .btn").forEach(b => b.disabled = true);
-  try { await api(p); closeSheet(); toast(msg); await load(); }
-  catch (e) { toast("실패: " + e.message); document.querySelectorAll(".sheet .btn").forEach(b => b.disabled = false); }
+  try { await api(p); closeSheet(); toast(msg); await load(); return true; }
+  catch (e) { toast("실패: " + e.message); document.querySelectorAll(".sheet .btn").forEach(b => b.disabled = false); return false; }
 }
 
 // ── 데모(연결 전 화면 확인용, 가짜 데이터) ──
@@ -326,19 +479,28 @@ function demoApi(p) {
   if (!DEMO) {
     const t = new Date(), ym = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}`, td = t.getDate();
     const names = ["KB국민 나라사랑체크", "KB국민 톡톡O", "KB국민 톡톡F", "모니모카드(삼성)", "우리 K-패스 COOKIE CHECK", "카카오뱅크 프렌즈 체크", "하나 트래블로그 체크", "롯데 디지로카 Wellness"];
-    const raw = [[1, 1, "이마트 청량리점", 87400], [1, 3, "무신사", 59000], [2, 0, "GS25 제기점", 4300], [3, 7, "스타벅스 선릉역점", 12300], [4, 4, "쿠팡", 32900], [5, 8, "경동시장", 25000], [6, 1, "배달의민족", 23500], [7, 4, "카카오T", 15600], [8, 2, "올리브영", 41200], [9, 5, "다이소", 8000], [9, 8, "(가맹점 미상)", 18000], [10, 1, "홈플러스", 66300], [11, 7, "제기헤어", 30000], [12, 0, "버스", 1550]];
-    DEMO = {ok: true, month: ym, cardNames: [...names, "현금/기타", "미분류"], prevMonth: "", prevTotal: 520000, prevSameDay: 401000, updated: "데모",
-      rows: raw.filter(r => r[0] <= td).map((r, i) => ({row: i + 2, date: `${ym}-${String(r[0]).padStart(2, "0")}`, time: `1${i % 10}:2${i % 6}`, card: r[1] === 8 ? "미분류" : names[r[1]], merchant: r[2], amount: r[3], type: "승인", counts: r[2] === "제기헤어" || r[2] === "버스" ? "N" : "Y"})).reverse()};
+    const raw = [[2, 9, "김철수", 100000, "송금", "경조사", "철수 결혼식", "Y"], [5, 9, "엄마", 300000, "입금", "", ""], [1, 1, "이마트 청량리점", 87400], [1, 3, "무신사", 59000], [2, 0, "GS25 제기점", 4300], [3, 7, "스타벅스 선릉역점", 12300], [4, 4, "쿠팡", 32900], [5, 8, "경동시장", 25000], [6, 1, "배달의민족", 23500], [7, 4, "카카오T", 15600], [8, 2, "올리브영", 41200], [9, 5, "다이소", 8000], [9, 8, "(가맹점 미상)", 18000], [10, 1, "홈플러스", 66300], [11, 7, "제기헤어", 30000], [12, 0, "버스", 1550]];
+    DEMO = {ok: true, month: ym, cardNames: [...names, "현금/기타", "계좌", "미분류"],
+      cats: ["식비", "카페", "편의점", "배달", "마트/생활", "쇼핑", "교통", "데이트", "혼수/결혼", "경조사", "의료/미용", "운동", "구독/통신", "교회/헌금", "내 계좌 이동", "기타"],
+      evKinds: ["결혼", "부고", "돌잔치", "생일", "개업/이사", "병문안", "기타"],
+      events: [{row: 2, date: "2026-11-21", dir: "보냄", name: "김철수", rel: "회사 동기", kind: "결혼", amount: 100000, memo: "본인 참석"},
+               {row: 3, date: "2026-10-03", dir: "보냄", name: "이영희", rel: "대학 친구", kind: "결혼", amount: 100000, memo: ""},
+               {row: 4, date: "2026-09-12", dir: "보냄", name: "박부장", rel: "회사 상사", kind: "부고", amount: 50000, memo: "조문"},
+               {row: 5, date: "2026-06-20", dir: "보냄", name: "최민수", rel: "회사 동기", kind: "결혼", amount: 50000, memo: "불참, 송금만"},
+               {row: 6, date: "2026-04-11", dir: "받음", name: "김철수", rel: "회사 동기", kind: "생일", amount: 30000, memo: ""}], prevMonth: "", prevTotal: 520000, prevSameDay: 401000, updated: "데모",
+      rows: raw.filter(r => r[0] <= td).map((r, i) => ({row: i + 2, date: `${ym}-${String(r[0]).padStart(2, "0")}`, time: `1${i % 10}:2${i % 6}`, card: r[1] === 9 ? "계좌" : r[1] === 8 ? "미분류" : names[r[1]], merchant: r[2], amount: r[3], type: r[4] || "승인",
+      counts: r[4] || r[2] === "제기헤어" || r[2] === "버스" ? "N" : "Y", cat: r[5] !== undefined ? r[5] : ({"이마트 청량리점": "마트/생활", "스타벅스 선릉역점": "데이트", "GS25 제기점": "편의점", "배달의민족": "배달", "카카오T": "교통", "쿠팡": "쇼핑", "무신사": "쇼핑", "올리브영": "쇼핑", "다이소": "마트/생활", "홈플러스": "혼수/결혼"}[r[2]] || ""),
+      memo: r[6] || "", spend: r[4] === "입금" ? false : r[4] === "송금" ? r[7] === "Y" : true})).reverse()};
     const tiers = ["100000,200000,300000,500000,1000000", "300000", "300000", "300000", "200000,500000,700000", "300000", "", "500000,1000000"];
     const per = ["전월", "전월", "전월", "전월", "전월", "전월", "없음", "당월"];
     const memo = ["후불교통·해외 제외", "톡톡F와 합산", "톡톡O와 합산", "", "상품권·선불만 제외", "30만은 프로모션 기준", "실적 조건 없음", "피부과·미용실·교통 제외"];
-    const used = {}, cr = {}; DEMO.rows.forEach(r => { used[r.card] = (used[r.card] || 0) + r.amount; if (r.counts !== "N") cr[r.card] = (cr[r.card] || 0) + r.amount; });
+    const used = {}, cr = {}; DEMO.rows.filter(r => r.card !== "계좌").forEach(r => { used[r.card] = (used[r.card] || 0) + r.amount; if (r.counts !== "N") cr[r.card] = (cr[r.card] || 0) + r.amount; });
     const grp = (cr[names[1]] || 0) + (cr[names[2]] || 0);
     DEMO.cards = names.map((n, i) => { const ts = tiers[i].split(",").map(Number).filter(Boolean), tot = (i === 1 || i === 2) ? grp : (cr[n] || 0);
       let cur = 0, nx = ""; ts.forEach(x => { if (tot >= x) cur = x; }); for (const x of ts) if (tot < x) { nx = x; break; }
       return {card: n, period: per[i], tiers: tiers[i], used: used[n] || 0, credited: cr[n] || 0, groupTotal: (i === 1 || i === 2) ? grp : "", currentTier: cur || (ts.length ? "미달" : "-"), nextTier: nx === "" ? (ts.length ? "최고 구간" : "-") : nx, remaining: nx === "" ? 0 : nx - tot, memo: memo[i]}; });
   }
-  if (p.mode !== "dash") return Promise.reject(new Error("데모에서는 수정할 수 없어요"));
+  if (p.mode !== "dash") return Promise.reject(new Error("미리보기에서는 저장되지 않아요"));
   return new Promise(r => setTimeout(() => r(JSON.parse(JSON.stringify(DEMO))), 300));
 }
 

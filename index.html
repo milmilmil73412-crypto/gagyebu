@@ -294,10 +294,11 @@ function render() {
     const rem = Number(c.remaining) || 0;
     // 1 = 첫 구간 이상 충족(혜택 받는 중) → 맨 위, 0 = 미달, 2 = 조건 없음
     const st = !tiers.length ? 2 : (typeof c.currentTier === "number" && c.currentTier > 0) || rem <= 0 ? 1 : 0;
-    // 달성률 = 실적 ÷ 첫 구간(충족 카드는 100% 이상이라 자연히 맨 위)
-    const pct = tiers.length ? total / tiers[0] : -1;
+    // 달성률 = 실적 ÷ 다음 구간(최고 구간 달성은 100%)
+    const goal = Number(c.nextTier) > 0 ? Number(c.nextTier) : tiers[tiers.length - 1];
+    const pct = tiers.length ? Math.min(1, total / goal) : -1;
     return Object.assign({}, c, {tiers, total, rem, st, pct});
-  }).sort((a, b) => b.pct - a.pct || a.rem - b.rem);
+  }).sort((a, b) => (a.st === 1 ? 0 : a.st === 0 ? 1 : 2) - (b.st === 1 ? 0 : b.st === 0 ? 1 : 2) || b.pct - a.pct || a.rem - b.rem);
   const perfHtml = cards.map((c, i) => {
     const per = c.period === "당월" ? `<span class="tag cur">당월</span>` : c.period === "전월" ? `<span class="tag prev">전월</span>` : "";
     const grp = c.groupTotal !== "" && c.groupTotal != null ? `<span class="tag grp">합산</span>` : "";

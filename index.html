@@ -287,15 +287,17 @@ function render() {
   const unk = D.rows.filter(r => r.card === "미분류");
   $("#unk").innerHTML = unk.length ? `<div class="unk" onclick="goList('미분류')">카드를 못 알아본 결제 ${unk.length}건 (${won(unk.reduce((s, r) => s + r.amount, 0))}) — 눌러서 카드 지정 →</div>` : "";
 
-  // 카드 실적: 미달(남은 금액 큰 순) → 달성 → 조건 없음
+  // 카드 실적: 달성률 높은 순(충족 카드가 맨 위) → 조건 없음
   const cards = D.cards.map(c => {
     const tiers = String(c.tiers || "").split(",").map(Number).filter(x => x > 0);
     const total = c.groupTotal !== "" && c.groupTotal != null ? Number(c.groupTotal) : Number(c.credited) || 0;
     const rem = Number(c.remaining) || 0;
     // 1 = 첫 구간 이상 충족(혜택 받는 중) → 맨 위, 0 = 미달, 2 = 조건 없음
     const st = !tiers.length ? 2 : (typeof c.currentTier === "number" && c.currentTier > 0) || rem <= 0 ? 1 : 0;
-    return Object.assign({}, c, {tiers, total, rem, st});
-  }).sort((a, b) => (a.st === 1 ? -1 : a.st) - (b.st === 1 ? -1 : b.st) || b.rem - a.rem);
+    // 달성률 = 실적 ÷ 첫 구간(충족 카드는 100% 이상이라 자연히 맨 위)
+    const pct = tiers.length ? total / tiers[0] : -1;
+    return Object.assign({}, c, {tiers, total, rem, st, pct});
+  }).sort((a, b) => b.pct - a.pct || a.rem - b.rem);
   const perfHtml = cards.map((c, i) => {
     const per = c.period === "당월" ? `<span class="tag cur">당월</span>` : c.period === "전월" ? `<span class="tag prev">전월</span>` : "";
     const grp = c.groupTotal !== "" && c.groupTotal != null ? `<span class="tag grp">합산</span>` : "";
@@ -309,7 +311,7 @@ function render() {
       <div class="cr-h"><div class="cr-n">${esc(c.card)}${per}${grp}${c.st === 1 ? `<span class="tag cur">충족 ✓</span>` : ""}</div>
         <div class="cr-r ${done ? "done" : "left"}">${done ? "최고 구간 ✓" : man(c.rem) + "원 남음"}</div></div>
       <div class="prog"><div class="fill ${done ? "done" : ""}" style="width:${Math.min(100, c.total / scale * 100)}%"></div>${ticks}</div>
-      <div class="cr-s"><span>실적 ${won(c.total)}${c.used != c.credited ? ` · 사용 ${won(c.used)}` : ""}</span><span>${cur}${done ? "" : ` · 다음 ${man(c.nextTier)}`}</span></div>
+      <div class="cr-s"><span>${Math.floor(c.pct * 100)}% · 실적 ${won(c.total)}${c.used != c.credited ? ` · 사용 ${won(c.used)}` : ""}</span><span>${cur}${done ? "" : ` · 다음 ${man(c.nextTier)}`}</span></div>
       ${pace}${c.benefit ? `<div class="pace">🎁 이번 달 혜택 <b>${won(c.benefit)}</b></div>` : ""}<div class="memo">${esc(c.memo)}</div></div>`;
   });
   // 홈은 급한 카드 3개만, 나머지는 접기
